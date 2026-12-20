@@ -61,3 +61,13 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 500; line-height: 1.2; 
 
 /* Latin names inside Arabic text are isolated in <bdi> (see src/i18n/bidi.ts); keep each on one line. */
 :root[lang='ar'] bdi { white-space: nowrap; }
+
+/* Level menus in the puzzles: one look on every browser, with the arrow right beside the label. */
+select.level {
+  appearance: none; -webkit-appearance: none;
+  width: auto; font: 14px var(--sans); color: var(--ink); background-color: var(--card);
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px 26px 5px 10px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center;
+}
+:root[lang='ar'] select.level { padding: 5px 10px 5px 26px; background-position: left 9px center; }

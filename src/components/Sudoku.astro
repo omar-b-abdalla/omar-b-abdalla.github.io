@@ -209,7 +209,7 @@ const t = strings[lang].sudoku;
   }
   .grid :global(.cell) {
     position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1;
-    background: var(--card); color: var(--link); font: 500 clamp(15px, 4.6vw, 21px) var(--sans);
+    background: var(--card); color: var(--link); font: 500 clamp(15px, 4.6vw, 21px) / 1 var(--sans-latin, var(--sans)); min-width: 0; min-height: 0; overflow: hidden;
     border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); transition: background-color .08s;
   }
   .grid :global(.box-right) { border-right: 2.5px solid var(--ink); }
@@ -223,13 +223,12 @@ const t = strings[lang].sudoku;
   .grid :global(.clash) { background: color-mix(in srgb, var(--bad) 18%, var(--card)); }
   .grid :global(.wrong) { color: var(--bad); }
   .grid :global(.notes) { position: absolute; inset: 2px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
-  .grid :global(.notes i) { font: 500 clamp(7px, 1.9vw, 9.5px)/1 var(--sans); font-style: normal; color: var(--soft); display: flex; align-items: center; justify-content: center; }
+  .grid :global(.notes i) { font: 500 clamp(7px, 1.9vw, 9.5px)/1 var(--sans-latin, var(--sans)); font-style: normal; color: var(--soft); display: flex; align-items: center; justify-content: center; }
   .grid :global(.notes i.hit) { color: #fff; background: var(--link); border-radius: 3px; font-weight: 700; }
 
   .side { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
   .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .head h3 { font-size: 20px; margin: 0; }
-  .level { font: 14px var(--sans); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
   .stats { margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
   .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 220px; }
   .digit {
