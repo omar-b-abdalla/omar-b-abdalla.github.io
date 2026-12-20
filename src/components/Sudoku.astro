@@ -1,0 +1,92 @@
+---
+/**
+ * A medium Sudoku, made in the page on each visit (about 32 givens, one solution).
+ * Pick a cell, then type a digit or use the pad. Arrow keys move; Backspace erases.
+ */
+---
+<div class="card sudoku" data-sudoku>
+  <div class="grid" tabindex="0" role="grid" aria-label="Sudoku grid. Pick a cell, then type a digit."></div>
+  <div class="side">
+    <h3>Sudoku</h3>
+    <p class="muted"><span>Medium.</span> <span class="left" aria-live="polite"></span></p>
+    <div class="pad">
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => <button type="button" class="btn" data-n={d}>{d}</button>)}
+      <button type="button" class="btn wide" data-n="0">Erase</button>
+      <button type="button" class="btn wide" data-new>New puzzle</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { makePuzzle } from '../lib/sudoku.mjs';
+
+  const root = document.querySelector('[data-sudoku]') as HTMLElement;
+  const gridEl = root.querySelector('.grid') as HTMLElement;
+  const left = root.querySelector('.left') as HTMLElement;
+  let puzzle: number[], solution: number[], grid: number[], sel = -1;
+
+  function fresh() {
+    ({ puzzle, solution } = makePuzzle(Date.now(), 32));
+    grid = puzzle.slice();
+    sel = -1;
+    render();
+  }
+
+  function render() {
+    gridEl.textContent = '';
+    grid.forEach((v, i) => {
+      const r = Math.floor(i / 9), c = i % 9;
+      const cell = document.createElement('div');
+      const given = puzzle[i] !== 0, wrong = v !== 0 && v !== solution[i];
+      cell.className = `cell${given ? ' given' : ''}${wrong ? ' wrong' : ''}${i === sel ? ' sel' : ''}`;
+      cell.dataset.i = String(i);
+      cell.setAttribute('role', 'gridcell');
+      cell.setAttribute('aria-label', `row ${r + 1}, column ${c + 1}, ${v || 'empty'}${wrong ? ', wrong' : ''}`);
+      cell.style.borderWidth = `${r % 3 === 0 ? 2.5 : 1}px ${c === 8 ? 2.5 : 0}px ${r === 8 ? 2.5 : 0}px ${c % 3 === 0 ? 2.5 : 1}px`;
+      cell.textContent = v ? String(v) : '';
+      gridEl.appendChild(cell);
+    });
+    const open = grid.filter((v, i) => v !== solution[i]).length;
+    left.textContent = open === 0 ? 'Solved!' : `${open} cells to go.`;
+  }
+
+  function put(d: number) {
+    if (sel < 0 || puzzle[sel] !== 0) return;
+    grid[sel] = d;
+    render();
+  }
+
+  gridEl.addEventListener('click', (e) => {
+    const cell = (e.target as HTMLElement).closest('[data-i]') as HTMLElement | null;
+    if (cell) { sel = Number(cell.dataset.i); render(); gridEl.focus(); }
+  });
+  gridEl.addEventListener('keydown', (e) => {
+    const move = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 } as Record<string, number>)[e.key];
+    if (move) { e.preventDefault(); sel = Math.min(80, Math.max(0, (sel < 0 ? 0 : sel) + move)); render(); }
+    else if (/^[1-9]$/.test(e.key)) put(Number(e.key));
+    else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') put(0);
+  });
+  root.querySelector('.pad')!.addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null;
+    if (!button) return;
+    if (button.hasAttribute('data-new')) fresh();
+    else put(Number(button.dataset.n));
+  });
+  fresh();
+</script>
+
+<style>
+  .sudoku { flex: 1 1 480px; min-width: 0; padding: 22px; display: flex; flex-wrap: wrap; gap: 22px; }
+  .grid { flex: 0 0 288px; height: 288px; display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr); cursor: pointer; outline-offset: 3px; }
+  .grid :global(.cell) { display: flex; align-items: center; justify-content: center; border-style: solid; border-color: var(--grid); background: var(--card); color: var(--link); font: 500 16px var(--sans); }
+  .grid :global(.given) { color: var(--ink); font-weight: 700; }
+  .grid :global(.wrong) { color: var(--bad); }
+  .grid :global(.sel) { background: var(--sel); }
+  .side { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .side h3 { font-size: 20px; margin: 0; }
+  .side p { margin: 0; }
+  .pad { display: grid; grid-template-columns: repeat(3, 44px); gap: 6px; margin-top: auto; }
+  .pad .btn { padding: 0; }
+  .pad .wide { grid-column: 1 / -1; }
+  @media (max-width: 400px) { .grid { flex-basis: 100%; height: auto; aspect-ratio: 1; } }
+</style>

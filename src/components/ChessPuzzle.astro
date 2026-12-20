@@ -1,0 +1,178 @@
+---
+/**
+ * A chess puzzle with drawn pieces. Each visit asks Lichess for a random puzzle;
+ * if Lichess can't be reached (or asks us to slow down), one of a few saved Lichess puzzles is shown instead.
+ * Click (or tap) a piece, then the square to move it to.
+ */
+---
+<div class="card puzzle" data-chess>
+  <div class="board" role="grid" aria-label="Chess board"></div>
+  <div class="side">
+    <h3>Chess puzzle</h3>
+    <p class="muted status" aria-live="polite">Loading a puzzle from Lichess…</p>
+    <p class="muted small meta"></p>
+    <div class="buttons">
+      <button type="button" class="btn answer">Show the answer</button>
+      <button type="button" class="btn next">New puzzle</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { Chess, type Square } from 'chess.js';
+  import { fromLichess, judge, parseUci, savedPuzzle, solutionSan } from '../lib/chess-puzzle.mjs';
+  import { PIECES } from '../lib/pieces.mjs';
+
+  type Puzzle = ReturnType<typeof savedPuzzle> & { saved?: boolean };
+  const root = document.querySelector('[data-chess]') as HTMLElement;
+  const boardEl = root.querySelector('.board') as HTMLElement;
+  const status = root.querySelector('.status') as HTMLElement;
+  const meta = root.querySelector('.meta') as HTMLElement;
+  const answerBtn = root.querySelector('.answer') as HTMLButtonElement;
+  const nextBtn = root.querySelector('.next') as HTMLButtonElement;
+  const FILES = 'abcdefgh';
+
+  let puzzle: Puzzle, chess: Chess, step = 0, picked: Square | null = null, solver: 'w' | 'b' = 'w', done = false;
+  /** The squares of the last move played, kept marked until the next move. */
+  let lastShown: Square[] = [];
+
+  /*
+   * Lichess's rules for its API: one request at a time, and after a 429 answer wait a full minute.
+   * The wait is kept in localStorage, so that reloading the page doesn't ask again too soon.
+   */
+  const WAIT_KEY = 'lichess-wait-until';
+  const waitUntil = () => { try { return Number(localStorage.getItem(WAIT_KEY)) || 0; } catch { return 0; } };
+  const startWait = () => { try { localStorage.setItem(WAIT_KEY, String(Date.now() + 60_000)); } catch { /* private mode */ } };
+
+  async function fetchPuzzle(): Promise<Puzzle> {
+    if (Date.now() < waitUntil()) return { ...savedPuzzle(), saved: true };
+    for (const url of ['https://lichess.org/api/puzzle/next', 'https://lichess.org/api/puzzle/daily']) {
+      try {
+        const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(6000) });
+        if (response.status === 429) { startWait(); break; }
+        if (response.ok) return fromLichess(await response.json());
+      } catch { /* offline, timed out or a puzzle that doesn't check out: try the next source */ }
+    }
+    return { ...savedPuzzle(), saved: true };
+  }
+
+  function sideName(c: 'w' | 'b') { return c === 'w' ? 'White' : 'Black'; }
+
+  function render(highlight: Square[] = lastShown) {
+    lastShown = highlight;
+    boardEl.textContent = '';
+    const flip = solver === 'b';
+    for (let i = 0; i < 64; i += 1) {
+      const r = flip ? 7 - Math.floor(i / 8) : Math.floor(i / 8);
+      const c = flip ? 7 - (i % 8) : i % 8;
+      const square = `${FILES[c]}${8 - r}` as Square;
+      const piece = chess.get(square);
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = `sq ${(r + c) % 2 ? 'dark' : 'light'}${square === picked ? ' picked' : ''}${highlight.includes(square) ? ' last' : ''}`;
+      cell.dataset.square = square;
+      cell.setAttribute('aria-label', piece ? `${square}, ${sideName(piece.color)} ${piece.type}` : square);
+      if (piece) {
+        const white = piece.color === 'w';
+        cell.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${PIECES[piece.type]}" fill="${white ? '#ffffff' : '#15181d'}" stroke="#15181d" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+      }
+      boardEl.appendChild(cell);
+    }
+  }
+
+  function prompt() {
+    const rest = puzzle.solution.length - step;
+    const moves = Math.ceil(rest / 2);
+    status.textContent = `${sideName(solver)} to move. Find the best move${moves > 1 ? ` (${moves} moves to go)` : ''}.`;
+  }
+
+  async function load() {
+    nextBtn.disabled = true;
+    status.textContent = 'Loading a puzzle from Lichess…';
+    puzzle = await fetchPuzzle();
+    nextBtn.disabled = false;
+    chess = new Chess(puzzle.fen);
+    solver = chess.turn();
+    step = 0; picked = null; done = false;
+    answerBtn.textContent = 'Show the answer';
+    const link = `<a href="https://lichess.org/training/${puzzle.id}">open on Lichess</a>`;
+    meta.innerHTML = puzzle.saved
+      ? `Lichess could not be reached, so this one is from a saved set · Rating ${puzzle.rating} · ${link}`
+      : `Rating ${puzzle.rating} · ${link}`;
+    render((puzzle.lastMove ?? []) as Square[]);
+    prompt();
+  }
+
+  function play(uci: string) {
+    const move = chess.move(parseUci(uci));
+    return [move.from, move.to] as Square[];
+  }
+
+  boardEl.addEventListener('click', (e) => {
+    const cell = (e.target as HTMLElement).closest('[data-square]') as HTMLElement | null;
+    if (!cell || done) return;
+    const square = cell.dataset.square as Square;
+    const piece = chess.get(square);
+    if (!picked || (piece && piece.color === solver)) {
+      picked = piece && piece.color === solver ? square : null;
+      render();
+      return;
+    }
+    const from = picked;
+    picked = null;
+    const verdict = judge(chess, puzzle, step, from, square);
+    if (verdict === 'illegal' || verdict === 'wrong') {
+      status.textContent = verdict === 'wrong' ? 'Not that one. Try again.' : 'That move isn’t legal here.';
+      render();
+      return;
+    }
+    if (verdict === 'mate') {
+      // Another mating move is as good as the one in the solution, as on Lichess.
+      const move = chess.move({ from, to: square, promotion: 'q' });
+      finish([move.from, move.to] as Square[]);
+      return;
+    }
+    const expected = puzzle.solution[step];
+    let last = play(expected);
+    step += 1;
+    if (step >= puzzle.solution.length) { finish(last); return; }
+    render(last);
+    status.textContent = 'Right. Now the reply…';
+    setTimeout(() => {
+      last = play(puzzle.solution[step]);
+      step += 1;
+      render(last);
+      prompt();
+    }, 450);
+  });
+
+  function finish(last: Square[]) {
+    done = true;
+    render(last);
+    status.textContent = chess.isCheckmate() ? 'Checkmate. Solved!' : 'Solved!';
+  }
+
+  answerBtn.addEventListener('click', () => {
+    answerBtn.textContent = solutionSan(puzzle).map((san: string, i: number) => (i % 2 ? `(${san})` : san)).join(' ');
+  });
+  nextBtn.addEventListener('click', load);
+  load();
+</script>
+
+<style>
+  .puzzle { flex: 1 1 480px; min-width: 0; padding: 22px; display: flex; flex-wrap: wrap; gap: 22px; }
+  .board { flex: 0 0 288px; height: 288px; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border: 1px solid var(--grid); }
+  .board :global(.sq) { border: 0; padding: 0; margin: 0; cursor: pointer; min-width: 0; }
+  .board :global(.sq svg) { display: block; width: 100%; height: 100%; }
+  .board :global(.light) { background: var(--sql); }
+  .board :global(.dark) { background: var(--sqd); }
+  .board :global(.last) { box-shadow: inset 0 0 0 3px var(--o1); }
+  .board :global(.picked) { box-shadow: inset 0 0 0 3px var(--o3); }
+  .side { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .side h3 { font-size: 20px; margin: 0; }
+  .side p { margin: 0; }
+  .small { font-size: 14px; }
+  .buttons { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+  .buttons .btn { white-space: normal; text-align: left; }
+  @media (max-width: 400px) { .board { flex-basis: 100%; height: auto; aspect-ratio: 1; } }
+</style>

@@ -1,0 +1,120 @@
+---
+/**
+ * The top of the home page: five optimizers chase the pointer across a loss landscape.
+ * With reduced motion, they all sit at the minimum and only the minimum follows the pointer.
+ */
+import { person } from '../data/site';
+const legend = [
+  { name: 'SGD', color: 'var(--o1)', tip: 'Small steps along a noisy gradient' },
+  { name: 'Momentum', color: 'var(--o2)', tip: 'Builds speed, overshoots, swings back' },
+  { name: 'Adam', color: 'var(--o3)', tip: 'Scales each coordinate by its own gradient history' },
+  { name: 'AdamW', color: 'var(--o4)', tip: 'Adam plus weight decay, which pulls it back toward the cross at the centre' },
+  { name: 'Muon', color: 'var(--o5)', tip: 'Every step has the same length; only the direction is learned' },
+];
+---
+<section id="top" class="hero">
+  <svg class="landscape" viewBox="0 0 1000 460" preserveAspectRatio="none" aria-hidden="true">
+    <g class="rings"></g>
+    <path d="M492 250h16M500 239v22" class="cross" vector-effect="non-scaling-stroke"></path>
+    <g class="runners"></g>
+    <ellipse class="target" rx="3" ry="4"></ellipse>
+  </svg>
+  <div class="hero-text">
+    <span class="mono kicker">{person.role}</span>
+    <h1>{person.name}</h1>
+    <p class="intro">{person.intro}</p>
+    <div class="mono legend">
+      <span>Your pointer is the minimum.</span>
+      {legend.map((o) => <span style={`color: ${o.color}`} title={o.tip}>● {o.name}</span>)}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { advance, createRunners } from '../lib/optimizers.mjs';
+
+  const COLORS = ['var(--o1)', 'var(--o2)', 'var(--o3)', 'var(--o4)', 'var(--o5)'];
+  const SVG = 'http://www.w3.org/2000/svg';
+  const hero = document.querySelector('.hero') as HTMLElement;
+  const svg = hero.querySelector('svg') as SVGSVGElement;
+  const make = (tag: string, attrs: Record<string, string>) => {
+    const el = document.createElementNS(SVG, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    return el;
+  };
+
+  let target: [number, number] = [690, 255];
+  const ringGroup = svg.querySelector('.rings')!;
+  const rings = [1, 2, 3, 4, 5, 6].map((n) => {
+    const e = make('ellipse', { rx: String(n * 95), ry: String(n * 62), 'vector-effect': 'non-scaling-stroke' });
+    ringGroup.appendChild(e);
+    return e;
+  });
+  const runners = createRunners();
+  const group = svg.querySelector('.runners')!;
+  const drawn = runners.map((_, i) => {
+    const trail = make('polyline', { 'vector-effect': 'non-scaling-stroke', style: `stroke: ${COLORS[i]}` });
+    const dot = make('ellipse', { rx: '7', ry: '9', style: `fill: ${COLORS[i]}` });
+    group.append(trail, dot);
+    return { trail, dot };
+  });
+  const targetDot = svg.querySelector('.target') as SVGEllipseElement;
+
+  function draw() {
+    rings.forEach((r) => { r.setAttribute('cx', target[0].toFixed(0)); r.setAttribute('cy', target[1].toFixed(0)); });
+    targetDot.setAttribute('cx', target[0].toFixed(0));
+    targetDot.setAttribute('cy', target[1].toFixed(0));
+    runners.forEach((r, i) => {
+      drawn[i].dot.setAttribute('cx', r.p[0].toFixed(0));
+      drawn[i].dot.setAttribute('cy', r.p[1].toFixed(0));
+      drawn[i].trail.setAttribute('points', r.trail.join(' '));
+    });
+  }
+
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0, last = 0, visible = true;
+  function settle() {
+    runners.forEach((r) => { r.p = [target[0], target[1]]; r.trail = []; });
+    draw();
+  }
+  function step(now: number) {
+    frame = requestAnimationFrame(step);
+    if (!visible || now - last < 33) return;   // about 30 frames a second, and nothing while off screen
+    last = now;
+    advance(runners, target);
+    draw();
+  }
+  function start() { cancelAnimationFrame(frame); if (calm.matches) settle(); else frame = requestAnimationFrame(step); }
+  calm.addEventListener('change', start);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
+
+  hero.addEventListener('pointermove', (e) => {
+    const box = hero.getBoundingClientRect();
+    target = [((e.clientX - box.left) / box.width) * 1000, ((e.clientY - box.top) / box.height) * 460];
+    if (calm.matches) settle();
+  });
+  draw();
+  start();
+</script>
+
+<style>
+  .hero { position: relative; overflow: hidden; touch-action: pan-y; }
+  .landscape { position: absolute; inset: 0; width: 100%; height: 100%;
+    -webkit-mask-image: radial-gradient(ellipse at 60% 50%, #000 45%, transparent 78%);
+    mask-image: radial-gradient(ellipse at 60% 50%, #000 45%, transparent 78%); }
+  .landscape :global(.rings ellipse) { fill: none; stroke: var(--ring); stroke-width: 1.5; }
+  .landscape :global(polyline) { fill: none; stroke-width: 2; opacity: .6; }
+  .cross { fill: none; stroke: var(--grid); stroke-width: 1.5; }
+  .target { fill: var(--ink); }
+  .hero-text { position: relative; pointer-events: none; padding: 104px 0 36px; display: flex; flex-direction: column; gap: 18px; min-height: 460px; }
+  .kicker { color: var(--soft); text-transform: uppercase; }
+  h1 { font-size: 76px; line-height: 1; letter-spacing: -1.5px; margin: 0; }
+  .intro { margin: 0; font-size: 22px; line-height: 1.45; color: var(--soft); max-width: 560px; }
+  .legend { margin-top: auto; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; color: var(--soft); pointer-events: auto; }
+  @media (max-width: 640px) {
+    .hero-text { padding: 56px 0 28px; min-height: 380px; }
+    h1 { font-size: 52px; }
+    .intro { font-size: 19px; }
+    .legend { gap: 10px 14px; }
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+/**
+ * The frame of every page: head, theme switch, navigation and footer.
+ * The theme is set before the first paint by the inline script, so a dark-mode
+ * visitor never sees a white flash. Their choice is remembered in localStorage.
+ */
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { person } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Wider frame, for note pages with a chapter list and a table of contents beside the text. */
+  wide?: boolean;
+}
+const { title, description = person.intro, wide = false } = Astro.props;
+const fullTitle = title ? `${title} · ${person.name}` : person.name;
+const nav = [
+  { href: '/#work', label: 'Work' },
+  { href: '/notes/', label: 'Notes' },
+  { href: '/#play', label: 'Puzzles' },
+  { href: '/cv/', label: 'CV' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <div class:list={['wrap', { wide }]}>
+      <header class="site-header">
+        <nav aria-label="Main">
+          <a href="/" class="home-link">{person.name}</a>
+          {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+        </nav>
+        <button type="button" class="btn" id="theme-toggle" aria-label="Switch between light and dark mode">Dark mode</button>
+      </header>
+      <slot />
+      <footer class="site-footer" id="contact">
+        <span>{person.email}</span>
+        <span><a href={person.github}>GitHub</a> · <a href={person.linkedin}>LinkedIn</a> · <a href="/cv/">CV</a></span>
+      </footer>
+    </div>
+    <script>
+      const button = document.getElementById('theme-toggle') as HTMLButtonElement;
+      const label = () => { button.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'; };
+      label();
+      button.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) { /* private mode: the choice lasts for this page only */ }
+        label();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .wide { max-width: 1360px; }
+  .site-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 22px 0; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font: 500 16px var(--sans); }
+  .home-link { color: var(--ink); font-weight: 600; }
+  .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 48px; margin-top: 48px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
+  @media (max-width: 640px) { nav { gap: 18px; font-size: 15px; } }
+</style>

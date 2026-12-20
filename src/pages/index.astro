@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Optimizers from '../components/Optimizers.astro';
+import ChessPuzzle from '../components/ChessPuzzle.astro';
+import Sudoku from '../components/Sudoku.astro';
+import { projects } from '../data/site';
+import { byTopic, getSubjects } from '../lib/notes';
+
+const topics = byTopic(await getSubjects());
+const selected = projects.filter((p) => p.selected);
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+---
+<Base>
+  <Optimizers />
+
+  <div class="columns">
+    <section id="notes" class="notes">
+      <h2 class="section-title">Notes, by topic</h2>
+      <p class="muted lead">Each subject starts with its story, then the chapters.</p>
+      {topics.map(({ topic, subjects }, i) => (
+        <div class={`row${i === topics.length - 1 ? ' rows-end' : ''}`}>
+          <div>
+            <h3>{topic}</h3>
+            <p>{subjects.map((s, j) => <>{j > 0 && ' · '}<a href={`/notes/${s.slug}/`}>{s.title}</a></>)}</p>
+          </div>
+          <span class="tag">{count(subjects.reduce((n, s) => n + s.notes.length, 0), 'note')}</span>
+        </div>
+      ))}
+      <p class="more"><a href="/notes/">All notes →</a></p>
+    </section>
+
+    <section id="work" class="work">
+      <h2 class="section-title">Selected work</h2>
+      <p class="muted lead">Projects with code you can read.</p>
+      {selected.map((p, i) => (
+        <div class={`row${i === selected.length - 1 ? ' rows-end' : ''}`}>
+          <div>
+            <h3>{p.link ? <a href={p.link}>{p.title}</a> : p.title}</h3>
+            <p>{p.summary}</p>
+          </div>
+        </div>
+      ))}
+      <p class="more"><a href="/cv/#projects">More projects →</a></p>
+    </section>
+  </div>
+
+  <section id="play" class="play">
+    <h2 class="section-title">Take a break</h2>
+    <div class="cards">
+      <ChessPuzzle />
+      <Sudoku />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .columns { display: flex; flex-wrap: wrap; gap: 56px; padding-top: 52px; }
+  .notes { flex: 999 1 520px; min-width: 0; }
+  .work { flex: 1 1 380px; min-width: 0; }
+  .lead { margin: 6px 0 14px; }
+  .more { margin: 14px 0 0; font: 15px var(--sans); }
+  .play { padding-top: 52px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 24px; padding-top: 18px; }
+</style>
