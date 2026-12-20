@@ -7,10 +7,10 @@ export const person = {
   name: 'Omar Abdalla',
   role: 'MS student · Computer Science · KAUST',
   intro:
-    'I am still figuring out which part of machine learning I want to research. Meanwhile, this is where I keep my projects, the notes I write while studying, and two puzzles for when you need a break.',
+    'Move your cursor, or drag a finger across the top of the page, and five optimizers will race toward it. Some get there faster than others.',
   /** The About section of the home page, one string per paragraph. */
   about: [
-    'I started my MS at KAUST in Fall 2026, in Prof. Maurizio Filippone’s Bayesian Deep Learning group. I have not picked a research topic yet. Right now I am taking courses and reading across machine learning, mostly probability, statistics and reinforcement learning, to find out which problems I actually want to work on.',
+    'I started my MS at KAUST in Fall 2026, in Prof. Maurizio Filippone’s Bayesian Deep Learning group. This year I am taking courses in machine learning, probability and statistics, and reinforcement learning, and reading widely across the field.',
     'Before that I studied Software Engineering at KFUPM with a concentration in AI and machine learning, and graduated in 2026 with a 4.0 GPA and the President’s Medal, the university’s highest student honor. I learn a lot by building things. Some of them: a Unix shell in C, a companion computer for a drone, a benchmark of nearest-neighbor indexes, and a reinforcement-learning agent for Super Mario Bros, where I led a team of five and we trained on KAUST’s Ibex cluster. I also interned at NEARMOTION in Riyadh, working on navigation for the Riyadh Airports project.',
     'I understand things better when I write them down. The notes on this site started as my own course notes, and I rewrote them so someone else can follow them too. For four years at KFUPM I was also a peer tutor and grader, mostly for calculus and computer science courses. Explaining an idea to another student was usually how I found out whether I really understood it.',
     'Outside of studying I train Kyokushin karate, where I hold a black belt and took 3rd place at the World Youth Championship in Tokyo. I also play chess, and I was on the KFUPM team that won the Saudi university team championship two years in a row. If you want to talk about any of this, or about a chess position, email me.',
