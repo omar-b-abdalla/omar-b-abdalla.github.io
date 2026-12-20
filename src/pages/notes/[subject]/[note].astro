@@ -24,7 +24,9 @@ const { subject, note, previous, next } = Astro.props as { subject: Subject; not
 const { Content, headings } = await render(note.entry);
 const sections = tocTree(headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => ({ ...h, text: texToText(h.text) })));
 const chapterCount = subject.notes.filter((n) => n.number !== null).length;
-const place = note.number === null ? 'The whole subject' : `Chapter ${note.number} of ${chapterCount}`;
+// "Chapter 4 of 10" when the note's own title says chapter 4; otherwise only its place, since drafts leave gaps in lecture numbers.
+const ownNumber = Number(/^(?:Chapter|Lecture)\s*(\d+)/i.exec(note.title)?.[1]);
+const place = note.number === null ? 'The whole subject' : ownNumber === note.number ? `Chapter ${note.number} of ${chapterCount}` : `Part ${note.number} of ${chapterCount}`;
 const updated = note.updated ? new Date(`${note.updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : null;
 const source = note.entry.filePath
   ? `https://github.com/Drob99/devnotes/blob/main/${path.relative(DEVNOTES_DIR, path.resolve(note.entry.filePath)).split(path.sep).map(encodeURIComponent).join('/')}`
