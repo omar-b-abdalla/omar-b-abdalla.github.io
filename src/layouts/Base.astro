@@ -49,6 +49,11 @@ const site = Astro.site ? Astro.site.href.replace(/\/$/, '') : '';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={`${site}/photo.jpg`} />
+    <meta property="og:url" content={`${site}${path}`} />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {!Astro.props.otherHref && <link rel="alternate" hreflang="en" href={`${site}${path}`} />}
     {!Astro.props.otherHref && <link rel="alternate" hreflang="ar" href={`${site}${localPath('ar', path)}`} />}

@@ -23,6 +23,7 @@ const selected = projects.filter((p) => p.selected);
   <Optimizers lang={lang} />
 
   <section id="about" class="about">
+    <img class="portrait" src="/photo.jpg" alt={person.name} width="400" height="400" />
     <h2 class="section-title">{t.about}</h2>
     {person.about.map((paragraph) => <p>{paragraph}</p>)}
     <p class="more"><a href={at('/cv/')}>{t.cvLink}</a> · <a href={`mailto:${person.email}`}>{person.email}</a></p>
@@ -72,6 +73,10 @@ const selected = projects.filter((p) => p.selected);
   .about { padding-top: 40px; max-width: 720px; }
   .about p { margin: 12px 0 0; font-size: 18px; line-height: 1.6; }
   .about .more { font: 15px var(--sans); }
+  .about::after { content: ''; display: block; clear: both; }
+  .portrait { float: inline-end; width: 132px; height: 132px; border-radius: 50%; object-fit: cover;
+    margin: 6px 0 12px; margin-inline: 24px 0; border: 1px solid var(--line); }
+  @media (max-width: 560px) { .portrait { width: 92px; height: 92px; margin-inline-start: 16px; } }
   .columns { display: flex; flex-wrap: wrap; gap: 56px; padding-top: 52px; }
   .notes { flex: 999 1 520px; min-width: 0; }
   .work { flex: 1 1 380px; min-width: 0; }
