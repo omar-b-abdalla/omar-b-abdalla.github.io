@@ -7,6 +7,7 @@ import 'katex/dist/katex.min.css';
 import path from 'node:path';
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import NoteFigures from '../../../components/NoteFigures.astro';
 import { DEVNOTES_DIR } from '../../../lib/devnotes.mjs';
 import { getSubjects, type Note, type Subject } from '../../../lib/notes';
 import { tocTree, texToText } from '../../../lib/toc';
@@ -67,6 +68,7 @@ const href = (n: Note) => `/notes/${subject.slug}/${n.slug}/`;
         </details>
       )}
       <Content />
+      <NoteFigures />
       <nav class="pager sans" aria-label="Previous and next note">
         {previous ? <a href={href(previous)}><span class="muted">Previous</span>{previous.title}</a> : <span></span>}
         {next ? <a class="to-next" href={href(next)}><span class="muted">Next</span>{next.title}</a> : <span></span>}

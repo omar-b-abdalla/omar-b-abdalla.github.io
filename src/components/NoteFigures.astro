@@ -1,0 +1,250 @@
+---
+/**
+ * Interactive figures inside the notes. A note asks for one with an empty
+ * <div data-figure="name"></div>; this script fills each such div on the page.
+ * Figures: birthday, binomial, clt, value-iteration. The arithmetic is in src/lib/note-figures.mjs.
+ */
+---
+<script>
+  import { BASES, GRID, bellmanStep, binomialPmf, birthdayShared, standardizedMeans, zeroValues } from '../lib/note-figures.mjs';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 640, H = 260, PAD = { l: 44, r: 16, t: 14, b: 34 };
+
+  /** Create an SVG element with attributes. */
+  function el(name: string, attrs: Record<string, string | number> = {}, text?: string) {
+    const node = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  /** A figure card: title, the SVG, a row of controls and a caption line that the figure updates. */
+  function card(host: HTMLElement, title: string) {
+    host.classList.add('figure-card');
+    host.innerHTML = '';
+    const head = document.createElement('p');
+    head.className = 'figure-title';
+    head.textContent = title;
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': title }) as SVGSVGElement;
+    const controls = document.createElement('div');
+    controls.className = 'figure-controls';
+    const caption = document.createElement('p');
+    caption.className = 'figure-caption';
+    caption.setAttribute('aria-live', 'polite');
+    host.append(head, svg, controls, caption);
+    return { svg, controls, caption };
+  }
+
+  function slider(controls: HTMLElement, label: string, min: number, max: number, step: number, value: number) {
+    const wrap = document.createElement('label');
+    const name = document.createElement('span');
+    const input = document.createElement('input');
+    const out = document.createElement('output');
+    Object.assign(input, { type: 'range', min: String(min), max: String(max), step: String(step), value: String(value) });
+    name.textContent = label;
+    wrap.append(name, input, out);
+    controls.append(wrap);
+    return { input, out };
+  }
+
+  function button(controls: HTMLElement, label: string) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    controls.append(b);
+    return b;
+  }
+
+  /** Axes with a few ticks; returns functions from data to pixels. */
+  function axes(svg: SVGSVGElement, xMin: number, xMax: number, yMin: number, yMax: number, xTicks: number[], yTicks: number[], fmtY = (v: number) => String(v)) {
+    const X = (v: number) => PAD.l + ((v - xMin) / (xMax - xMin)) * (W - PAD.l - PAD.r);
+    const Y = (v: number) => H - PAD.b - ((v - yMin) / (yMax - yMin)) * (H - PAD.t - PAD.b);
+    const g = el('g', { class: 'axes' });
+    g.append(el('line', { x1: PAD.l, x2: W - PAD.r, y1: Y(yMin), y2: Y(yMin) }));
+    for (const t of xTicks) g.append(el('text', { x: X(t), y: H - PAD.b + 18, 'text-anchor': 'middle' }, String(t)));
+    for (const t of yTicks) {
+      g.append(el('line', { x1: PAD.l, x2: W - PAD.r, y1: Y(t), y2: Y(t), class: 'grid' }));
+      g.append(el('text', { x: PAD.l - 8, y: Y(t) + 4, 'text-anchor': 'end' }, fmtY(t)));
+    }
+    svg.append(g);
+    return { X, Y };
+  }
+
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+  /* Birthday problem: P(shared birthday) against the number of people. */
+  function birthday(host: HTMLElement) {
+    const { svg, controls, caption } = card(host, 'The birthday problem: chance that two people share a birthday');
+    const s = slider(controls, 'People', 2, 80, 1, 23);
+    const draw = () => {
+      const n = Number(s.input.value);
+      s.out.textContent = String(n);
+      svg.replaceChildren();
+      const { X, Y } = axes(svg, 1, 80, 0, 1, [1, 10, 20, 30, 40, 50, 60, 70, 80], [0, 0.25, 0.5, 0.75, 1], pct);
+      svg.append(el('line', { x1: X(1), x2: X(80), y1: Y(0.5), y2: Y(0.5), class: 'guide' }));
+      let d = '';
+      for (let k = 1; k <= 80; k++) d += `${k === 1 ? 'M' : 'L'}${X(k).toFixed(1)},${Y(birthdayShared(k)).toFixed(1)}`;
+      svg.append(el('path', { d, class: 'curve' }));
+      const p = birthdayShared(n);
+      svg.append(el('line', { x1: X(n), x2: X(n), y1: Y(0), y2: Y(p), class: 'mark-line' }));
+      svg.append(el('circle', { cx: X(n), cy: Y(p), r: 5, class: 'mark' }));
+      caption.textContent = `With ${n} people the chance of a shared birthday is ${(p * 100).toFixed(1)}%. It first passes 50% at 23 people.`;
+    };
+    s.input.addEventListener('input', draw);
+    draw();
+  }
+
+  /* Binomial distribution b(k; n, p). */
+  function binomial(host: HTMLElement) {
+    const { svg, controls, caption } = card(host, 'The binomial distribution b(k; n, p)');
+    const sn = slider(controls, 'n', 1, 60, 1, 20);
+    const sp = slider(controls, 'p', 0, 1, 0.01, 0.3);
+    const draw = () => {
+      const n = Number(sn.input.value), p = Number(sp.input.value);
+      sn.out.textContent = String(n);
+      sp.out.textContent = p.toFixed(2);
+      const pmf = binomialPmf(n, p);
+      const top = Math.max(...pmf);
+      const yMax = Math.min(1, Math.ceil(top * 10 + 0.0001) / 10);
+      svg.replaceChildren();
+      const step = n <= 20 ? 2 : n <= 40 ? 5 : 10;
+      const xTicks = Array.from({ length: Math.floor(n / step) + 1 }, (_, i) => i * step);
+      const { X, Y } = axes(svg, -0.6, n + 0.6, 0, yMax, xTicks, [0, yMax / 2, yMax], (v) => v.toFixed(2));
+      const bw = Math.max(1, (X(1) - X(0)) * 0.78);
+      pmf.forEach((q, k) => svg.append(el('rect', { x: X(k) - bw / 2, y: Y(q), width: bw, height: Math.max(0, Y(0) - Y(q)), class: 'bar' })));
+      const mean = n * p;
+      svg.append(el('line', { x1: X(mean), x2: X(mean), y1: Y(0), y2: Y(yMax), class: 'mark-line' }));
+      caption.textContent = `Mean np = ${mean.toFixed(2)}, variance npq = ${(mean * (1 - p)).toFixed(2)}. The line marks the mean.`;
+    };
+    sn.input.addEventListener('input', draw);
+    sp.input.addEventListener('input', draw);
+    draw();
+  }
+
+  /* Central limit theorem: histogram of standardized sample means against N(0, 1). */
+  function clt(host: HTMLElement) {
+    const { svg, controls, caption } = card(host, 'The central limit theorem: standardized means of n draws');
+    const select = document.createElement('select');
+    for (const [value, label] of [['exponential', 'Exponential(1)'], ['uniform', 'Uniform(0, 1)'], ['bernoulli', 'Bernoulli(0.1)']]) {
+      const o = document.createElement('option');
+      o.value = value; o.textContent = label;
+      select.append(o);
+    }
+    const wrap = document.createElement('label');
+    const name = document.createElement('span');
+    name.textContent = 'Draws from';
+    wrap.append(name, select);
+    controls.append(wrap);
+    const sn = slider(controls, 'n', 1, 60, 1, 2);
+    const again = button(controls, 'New samples');
+    let seed = 1;
+    const COUNT = 3000;
+    const draw = () => {
+      const n = Number(sn.input.value);
+      sn.out.textContent = String(n);
+      const z = standardizedMeans(select.value as keyof typeof BASES, n, COUNT, seed);
+      const lo = -4, hi = 4, bins = 40, width = (hi - lo) / bins;
+      const counts = new Array(bins).fill(0);
+      for (const v of z) { const i = Math.floor((v - lo) / width); if (i >= 0 && i < bins) counts[i]++; }
+      const dens = counts.map((c) => c / (COUNT * width));
+      svg.replaceChildren();
+      const yMax = Math.max(0.5, Math.ceil(Math.max(...dens) * 10) / 10);
+      const { X, Y } = axes(svg, lo, hi, 0, yMax, [-4, -3, -2, -1, 0, 1, 2, 3, 4], [0, yMax / 2, yMax], (v) => v.toFixed(2));
+      dens.forEach((d, i) => svg.append(el('rect', { x: X(lo + i * width) + 0.5, y: Y(d), width: Math.max(0, X(lo + width) - X(lo) - 1), height: Math.max(0, Y(0) - Y(d)), class: 'bar' })));
+      let path = '';
+      for (let i = 0; i <= 160; i++) { const x = lo + (i / 160) * (hi - lo); path += `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI)).toFixed(1)}`; }
+      svg.append(el('path', { d: path, class: 'curve' }));
+      caption.textContent = `${COUNT.toLocaleString('en')} sample means of n = ${n} draws, standardized; the curve is N(0, 1). Raise n and the histogram settles onto the curve, more slowly for skewed draws.`;
+    };
+    select.addEventListener('change', draw);
+    sn.input.addEventListener('input', draw);
+    again.addEventListener('click', () => { seed += 1; draw(); });
+    draw();
+  }
+
+  /* Value iteration on the 4 x 3 grid world. */
+  function valueIteration(host: HTMLElement) {
+    const { svg, controls, caption } = card(host, 'Value iteration on the 4 × 3 grid world');
+    svg.classList.add('grid-world');
+    const sg = slider(controls, 'γ', 0.5, 1, 0.01, 0.9);
+    const stepBtn = button(controls, 'Apply T once');
+    const runBtn = button(controls, 'Run to convergence');
+    const resetBtn = button(controls, 'Reset');
+    let v = zeroValues();
+    let policy: Record<string, string> = {};
+    let t = 0, change = NaN;
+    const S = 88, OX = 2, OY = 2;
+    svg.setAttribute('viewBox', `0 0 ${4 * S + 2} ${3 * S + 2}`);
+    const arrow: Record<string, string> = { up: '↑', right: '→', down: '↓', left: '←' };
+    const draw = () => {
+      const gamma = Number(sg.input.value);
+      sg.out.textContent = gamma.toFixed(2);
+      svg.replaceChildren();
+      for (let y = 0; y < GRID.height; y++) for (let x = 0; x < GRID.width; x++) {
+        const px = OX + x * S, py = OY + (GRID.height - 1 - y) * S;
+        const k = `${x},${y}`;
+        const wall = x === GRID.wall[0] && y === GRID.wall[1];
+        const exit = GRID.exits[k as keyof typeof GRID.exits];
+        const cls = wall ? 'cell wall' : exit === 1 ? 'cell good' : exit === -1 ? 'cell bad' : 'cell';
+        svg.append(el('rect', { x: px, y: py, width: S - 4, height: S - 4, rx: 6, class: cls }));
+        if (wall) continue;
+        svg.append(el('text', { x: px + (S - 4) / 2, y: py + 38, 'text-anchor': 'middle', class: 'cell-value' }, v[k].toFixed(3)));
+        if (policy[k]) svg.append(el('text', { x: px + (S - 4) / 2, y: py + 66, 'text-anchor': 'middle', class: 'cell-arrow' }, arrow[policy[k]]));
+      }
+      const num = (x: number) => (x === 0 ? '0' : x < 1e-4 ? x.toExponential(1) : x.toFixed(4));
+      const bound = gamma < 1 && Number.isFinite(change) ? `, so v is within ${num(change * gamma / (1 - gamma))} of v*` : '';
+      caption.textContent = t === 0
+        ? 'v₀ = 0 everywhere. Each step applies the Bellman operator T to every cell; arrows show the greedy move. Moves go the intended way with probability 0.8 and sideways with 0.1 each; every step costs 0.04.'
+        : `After ${t} step${t === 1 ? '' : 's'}: the largest change was ${num(change)}${bound}.`;
+    };
+    const step = () => {
+      const r = bellmanStep(v, Number(sg.input.value));
+      v = r.values; policy = r.policy; change = r.change; t += 1;
+    };
+    stepBtn.addEventListener('click', () => { step(); draw(); });
+    runBtn.addEventListener('click', () => {
+      let guard = 0;
+      do { step(); guard++; } while (change > 1e-6 && guard < 2000);
+      draw();
+    });
+    const reset = () => { v = zeroValues(); policy = {}; t = 0; change = NaN; draw(); };
+    resetBtn.addEventListener('click', reset);
+    sg.input.addEventListener('input', reset);
+    draw();
+  }
+
+  const FIGURES: Record<string, (host: HTMLElement) => void> = {
+    birthday, binomial, clt, 'value-iteration': valueIteration,
+  };
+  for (const host of document.querySelectorAll<HTMLElement>('[data-figure]')) {
+    FIGURES[host.dataset.figure ?? '']?.(host);
+  }
+</script>
+
+<style is:global>
+  .figure-card { margin: 28px 0; padding: 16px 18px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .figure-card .figure-title { font: 600 15px var(--sans); margin: 0 0 8px; color: var(--ink); }
+  .figure-card svg { width: 100%; height: auto; display: block; }
+  .figure-card svg.grid-world { max-width: 420px; margin: 0 auto; }
+  .figure-card .axes line { stroke: var(--edge); stroke-width: 1; }
+  .figure-card .axes line.grid { stroke: var(--line); }
+  .figure-card .axes text { font: 11px var(--sans); fill: var(--soft); }
+  .figure-card .curve { fill: none; stroke: var(--o3); stroke-width: 2.5; }
+  .figure-card .bar { fill: var(--o1); opacity: 0.75; }
+  .figure-card .guide { stroke: var(--soft); stroke-dasharray: 4 4; }
+  .figure-card .mark { fill: var(--link); }
+  .figure-card .mark-line { stroke: var(--link); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .figure-card .cell { fill: var(--bg); stroke: var(--edge); }
+  .figure-card .cell.wall { fill: var(--edge); }
+  .figure-card .cell.good { fill: color-mix(in srgb, var(--good) 22%, var(--bg)); }
+  .figure-card .cell.bad { fill: color-mix(in srgb, var(--bad) 22%, var(--bg)); }
+  .figure-card .cell-value { font: 600 17px var(--mono); fill: var(--ink); }
+  .figure-card .cell-arrow { font: 22px var(--sans); fill: var(--link); }
+  .figure-controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 10px 0 4px; font: 14px var(--sans); }
+  .figure-controls label { display: inline-flex; align-items: center; gap: 8px; }
+  .figure-controls input[type='range'] { width: 150px; accent-color: var(--link); }
+  .figure-controls output { min-width: 2.6em; font-variant-numeric: tabular-nums; color: var(--soft); }
+  .figure-controls button, .figure-controls select { font: 14px var(--sans); padding: 5px 10px; border: 1px solid var(--edge); border-radius: 8px; background: var(--bg); color: var(--ink); cursor: pointer; }
+  .figure-card .figure-caption { font: 14px/1.5 var(--sans); color: var(--soft); margin: 6px 0 0; }
+</style>
