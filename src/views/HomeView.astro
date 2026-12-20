@@ -51,7 +51,7 @@ const selected = projects.filter((p) => p.selected);
       {selected.map((p, i) => (
         <div class={`row${i === selected.length - 1 ? ' rows-end' : ''}`}>
           <div>
-            <h3>{p.link ? <a href={p.link}>{p.title}</a> : p.title}</h3>
+            <h3><a href={at(`/projects/${p.slug}/`)}>{p.title}</a></h3>
             <p>{p.summary}</p>
           </div>
         </div>

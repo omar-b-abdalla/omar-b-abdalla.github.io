@@ -1,0 +1,52 @@
+---
+/**
+ * One project's page in either language: what the problem was, the work, the result,
+ * and what I took from it, with a link to the code.
+ * src/pages/projects/[slug].astro and src/pages/ar/projects/[slug].astro render this view.
+ */
+import Base from '../layouts/Base.astro';
+import { content } from '../data/content';
+import { projectPages } from '../data/project-pages';
+import { localPath, strings, type Lang } from '../i18n/strings';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = strings[lang].project;
+const project = content(lang).projects.find((p) => p.slug === slug)!;
+const page = projectPages[slug][lang];
+const sections = [
+  { heading: t.problem, text: page.problem },
+  { heading: t.built, text: page.built },
+  { heading: t.result, text: page.result },
+  { heading: t.learned, text: page.learned },
+];
+---
+<Base lang={lang} path={`/projects/${slug}/`} title={project.title} description={project.summary}>
+  <p class="crumbs sans"><a href={localPath(lang, '/cv/#projects')}>{t.all}</a> · {project.kind}</p>
+  <h1 class="page-title">{project.title}</h1>
+  <p class="muted context sans">{page.context}</p>
+  <p class="summary">{project.summary}</p>
+  {sections.map((s) => (
+    <section>
+      <h2>{s.heading}</h2>
+      <p>{s.text}</p>
+    </section>
+  ))}
+  {project.link && <p class="code sans"><a href={project.link}>{t.code}</a></p>}
+</Base>
+
+<style>
+  .crumbs { margin: 32px 0 8px; font-size: 14px; }
+  .page-title { font-size: 44px; letter-spacing: -0.8px; line-height: 1.1; margin: 0 0 10px; max-width: 760px; }
+  .context { margin: 0 0 18px; font-size: 15px; }
+  .summary { font-size: 20px; line-height: 1.55; max-width: 720px; margin: 0 0 8px; }
+  section { max-width: 720px; }
+  h2 { font-size: 22px; margin: 32px 0 6px; }
+  section p { font-size: 18px; line-height: 1.65; margin: 0; }
+  .code { margin: 36px 0 12px; font-size: 16px; }
+  :root[lang='ar'] .page-title { letter-spacing: 0; }
+  @media (max-width: 560px) {
+    .page-title { font-size: 34px; }
+    .summary { font-size: 18px; }
+  }
+</style>

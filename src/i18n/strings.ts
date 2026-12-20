@@ -55,6 +55,14 @@ export const strings = {
         'Every step has the same length; only the direction is learned',
       ],
     },
+    project: {
+      all: 'All projects',
+      problem: 'The problem',
+      built: 'The work',
+      result: 'The result',
+      learned: 'What I took from it',
+      code: 'Code and report on GitHub →',
+    },
     cv: {
       title: 'CV',
       description: 'Education, experience, projects and honors of Omar Abdalla.',
@@ -158,6 +166,14 @@ export const strings = {
         'هو Adam مع اضمحلال الأوزان الذي يشدّه نحو العلامة في المنتصف',
         'كل الخطوات بالطول نفسه، والاتجاه وحده يُتعلَّم',
       ],
+    },
+    project: {
+      all: 'كل المشاريع',
+      problem: 'المشكلة',
+      built: 'العمل',
+      result: 'النتيجة',
+      learned: 'ما خرجت به',
+      code: 'الشيفرة والتقرير على GitHub (بالإنجليزية) ←',
     },
     cv: {
       title: 'السيرة الذاتية',

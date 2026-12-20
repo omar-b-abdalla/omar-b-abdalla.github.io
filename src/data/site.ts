@@ -22,6 +22,8 @@ export const person = {
 };
 
 export interface Project {
+  /** The project's page: /projects/<slug>/. */
+  slug: string;
   title: string;
   kind: string;
   summary: string;
@@ -31,31 +33,31 @@ export interface Project {
 
 /** In display order. `selected` ones appear on the home page. */
 export const projects: Project[] = [
-  { title: 'PQN agent for Super Mario Bros', kind: 'Course project', selected: true, link: 'https://github.com/omar-b-abdalla/pqn-mario',
+  { slug: 'pqn-mario', title: 'PQN agent for Super Mario Bros', kind: 'Course project', selected: true, link: 'https://github.com/omar-b-abdalla/pqn-mario',
     summary: 'Led a team of five comparing a PQN agent with a Double DQN baseline: 33 training runs on the KAUST Ibex cluster, with a LayerNorm ablation and a held-out evaluation.' },
-  { title: 'Nearest-neighbor index benchmark', kind: 'Course project', selected: true, link: 'https://github.com/omar-b-abdalla/ann-benchmark',
+  { slug: 'ann-benchmark', title: 'Nearest-neighbor index benchmark', kind: 'Course project', selected: true, link: 'https://github.com/omar-b-abdalla/ann-benchmark',
     summary: 'LSH, IVF, PQ and HNSW compared on recall against throughput, with fixed seeds, warm-up passes and a tie-aware ground truth.' },
-  { title: 'K-Shell', kind: 'Course project', selected: true, link: 'https://github.com/omar-b-abdalla/k-shell',
+  { slug: 'k-shell', title: 'K-Shell', kind: 'Course project', selected: true, link: 'https://github.com/omar-b-abdalla/k-shell',
     summary: 'A Unix shell in C11: built-ins, fork/exec, history, signals, and an inspection mode for per-process CPU, memory and I/O, covered by 32 unit tests.' },
-  { title: 'SkyLink', kind: 'Senior project', selected: true, link: 'https://github.com/omar-b-abdalla/skylink',
+  { slug: 'skylink', title: 'SkyLink', kind: 'Senior project', selected: true, link: 'https://github.com/omar-b-abdalla/skylink',
     summary: 'A Raspberry Pi 5 companion computer that streams a drone’s MAVLink telemetry to a cloud dashboard.' },
-  { title: 'ChartWise', kind: 'KAUST AI Summer School, 3rd place of 50+', link: 'https://github.com/omar-b-abdalla/ChartWise',
+  { slug: 'chartwise', title: 'ChartWise', kind: 'KAUST AI Summer School, 3rd place of 50+', link: 'https://github.com/omar-b-abdalla/ChartWise',
     summary: 'A multimodal retrieval system that answers questions over documents, charts, websites and databases, in a team of four.' },
-  { title: 'Arabic bank check recognition', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/arabic-bank-check',
+  { slug: 'arabic-bank-check', title: 'Arabic bank check recognition', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/arabic-bank-check',
     summary: 'YOLOv8 detection, a CRNN with CTC decoding, and fuzzy phrase reconstruction.' },
-  { title: 'Hash and MAC pitfalls', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/hash-mac-pitfalls',
+  { slug: 'hash-mac-pitfalls', title: 'Hash and MAC pitfalls', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/hash-mac-pitfalls',
     summary: 'A length-extension forgery on hash-based MACs and the HMAC defense, checked against NIST and RFC test vectors.' },
-  { title: 'Zero-shot object insertion', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/anydoor-object-insertion',
+  { slug: 'zero-shot-object-insertion', title: 'Zero-shot object insertion', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/anydoor-object-insertion',
     summary: 'A diagnostic study of AnyDoor on a 100-case stress benchmark: a mask-erosion step that leaves 22 of the 100 cases out of reach of any high-frequency fix, and two targeted interventions, in a team of three.' },
-  { title: 'Saudi Sign Language recognition', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/sign-language-recognition',
+  { slug: 'sign-language-recognition', title: 'Saudi Sign Language recognition', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/sign-language-recognition',
     summary: 'Sentence recognition from pose keypoints on the Isharah dataset: a pose-to-text model with GPT-2, and padding-mask fixes to a transformer baseline.' },
-  { title: 'Fuzzing bzip2', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/bzip2-fuzzing',
+  { slug: 'bzip2-fuzzing', title: 'Fuzzing bzip2', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/bzip2-fuzzing',
     summary: 'AFL++ campaigns of 24+ hours on compression and decompression, reaching 66% line coverage, with coverage mapped back onto control-flow graphs.' },
-  { title: 'Imbalanced classification on Kaggle', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/kaggle-imbalanced-classification',
+  { slug: 'kaggle-imbalanced-classification', title: 'Imbalanced classification on Kaggle', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/kaggle-imbalanced-classification',
     summary: 'Nine model families with tuned thresholds, stacking and blending for minority-class F1, plus an active-learning study.' },
-  { title: 'Tazkyah', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/tazkyah',
-    summary: 'A bilingual course platform with student, instructor and admin roles, built with React and MongoDB in a team of three.' },
-  { title: 'Saudi Railway System', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/saudi-railway-system',
+  { slug: 'tazkyah', title: 'Tazkyah', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/tazkyah',
+    summary: 'A bilingual course platform with student, instructor and admin roles, built with React and MongoDB in a team of five.' },
+  { slug: 'saudi-railway-system', title: 'Saudi Railway System', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/saudi-railway-system',
     summary: 'A full-stack train booking system: schedules, seats, waitlists and staff, on React, Express and PostgreSQL.' },
 ];
 

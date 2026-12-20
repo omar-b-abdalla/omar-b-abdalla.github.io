@@ -2,7 +2,7 @@
 /** The CV page in either language. The downloadable PDF is the English one-page CV. */
 import Base from '../layouts/Base.astro';
 import { content } from '../data/content';
-import { strings, type Lang } from '../i18n/strings';
+import { localPath, strings, type Lang } from '../i18n/strings';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -32,7 +32,7 @@ const { education, experience, honors, person, projects } = content(lang);
   <section id="projects">
     <h2>{t.projects}</h2>
     {projects.map((p) => (
-      <div class="entry"><div><h3>{p.link ? <a href={p.link}>{p.title}</a> : p.title}</h3><p>{p.summary}</p></div><span class="when sans">{p.kind}</span></div>
+      <div class="entry"><div><h3><a href={localPath(lang, `/projects/${p.slug}/`)}>{p.title}</a></h3><p>{p.summary}</p></div><span class="when sans">{p.kind}</span></div>
     ))}
   </section>
 
