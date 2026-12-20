@@ -19,6 +19,7 @@ interface Props {
 const { title, description = person.intro, wide = false } = Astro.props;
 const fullTitle = title ? `${title} · ${person.name}` : person.name;
 const nav = [
+  { href: '/#about', label: 'About' },
   { href: '/#work', label: 'Work' },
   { href: '/notes/', label: 'Notes' },
   { href: '/#play', label: 'Puzzles' },

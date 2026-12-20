@@ -12,9 +12,28 @@ import SAVED from '../data/puzzles.json' with { type: 'json' };
 /** Puzzles from the Lichess database (public domain), for when Lichess can't be reached. */
 export const SAVED_PUZZLES = SAVED;
 
-/** A saved puzzle picked at random. `random` is injectable so that tests are repeatable. */
-export function savedPuzzle(random = Math.random) {
-  return SAVED_PUZZLES[Math.floor(random() * SAVED_PUZZLES.length)];
+/**
+ * The difficulty levels Lichess's `/api/puzzle/next?difficulty=` accepts, with the rating band
+ * used to pick a saved puzzle for each. For a visitor who isn't signed in, Lichess starts from a
+ * rating of 1500 and moves about 300 points per level, so the bands are centred there.
+ */
+export const LEVELS = [
+  { id: 'easiest', min: 0, max: 1000 },
+  { id: 'easier', min: 1000, max: 1350 },
+  { id: 'normal', min: 1350, max: 1650 },
+  { id: 'harder', min: 1650, max: 2000 },
+  { id: 'hardest', min: 2000, max: Infinity },
+];
+
+/**
+ * A saved puzzle picked at random, from the given level's band when it has any.
+ * `random` is injectable so that tests are repeatable.
+ */
+export function savedPuzzle(level = 'normal', random = Math.random) {
+  const band = LEVELS.find((l) => l.id === level) ?? LEVELS[2];
+  const pool = SAVED_PUZZLES.filter((p) => p.rating >= band.min && p.rating < band.max);
+  const from = pool.length ? pool : SAVED_PUZZLES;
+  return from[Math.floor(random() * from.length)];
 }
 
 /** The moves of a PGN without move numbers or a result. */

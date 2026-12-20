@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
 import fs from 'node:fs';
-import { fromLichess, solutionSan, check, judge, savedPuzzle, SAVED_PUZZLES } from '../src/lib/chess-puzzle.mjs';
+import { fromLichess, solutionSan, check, judge, savedPuzzle, LEVELS, SAVED_PUZZLES } from '../src/lib/chess-puzzle.mjs';
 
 const MATE_IN_ONE = { fen: '6k1/5ppp/8/8/8/8/1r3PPP/4R1K1 w - - 0 1', solution: ['e1e8'] };
 /** Twelve responses of /api/puzzle/next, fetched from lichess.org one at a time on 20 Dec 2026. */
@@ -14,8 +14,20 @@ test('every saved puzzle can be played and has its last move', () => {
     assert.ok(check(p));
     assert.equal(p.lastMove.length, 2);
   }
-  assert.equal(savedPuzzle(() => 0), SAVED_PUZZLES[0]);
-  assert.equal(savedPuzzle(() => 0.999), SAVED_PUZZLES[SAVED_PUZZLES.length - 1]);
+});
+
+test('each difficulty level has saved puzzles in its own rating band', () => {
+  for (const level of LEVELS) {
+    const inBand = SAVED_PUZZLES.filter((p) => p.rating >= level.min && p.rating < level.max);
+    assert.ok(inBand.length >= 2, `${level.id} has ${inBand.length} saved puzzles`);
+    for (const r of [0, 0.5, 0.999]) {
+      const p = savedPuzzle(level.id, () => r);
+      assert.ok(p.rating >= level.min && p.rating < level.max, `${level.id}: got rating ${p.rating}`);
+    }
+  }
+  // An unknown level falls back to the normal band.
+  const p = savedPuzzle('nonsense', () => 0);
+  assert.ok(p.rating >= 1350 && p.rating < 1650);
 });
 
 test('twelve real /api/puzzle/next answers: the game leads to the given position and the solution plays', () => {

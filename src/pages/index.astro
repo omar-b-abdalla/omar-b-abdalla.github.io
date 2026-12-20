@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Optimizers from '../components/Optimizers.astro';
 import ChessPuzzle from '../components/ChessPuzzle.astro';
 import Sudoku from '../components/Sudoku.astro';
-import { projects } from '../data/site';
+import { person, projects } from '../data/site';
 import { byTopic, getSubjects } from '../lib/notes';
 
 const topics = byTopic(await getSubjects());
@@ -12,6 +12,12 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 ---
 <Base>
   <Optimizers />
+
+  <section id="about" class="about">
+    <h2 class="section-title">About me</h2>
+    {person.about.map((paragraph) => <p>{paragraph}</p>)}
+    <p class="more"><a href="/cv/">CV →</a> · <a href={`mailto:${person.email}`}>{person.email}</a></p>
+  </section>
 
   <div class="columns">
     <section id="notes" class="notes">
@@ -54,6 +60,9 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 </Base>
 
 <style>
+  .about { padding-top: 40px; max-width: 720px; }
+  .about p { margin: 12px 0 0; font-size: 18px; line-height: 1.6; }
+  .about .more { font: 15px var(--sans); }
   .columns { display: flex; flex-wrap: wrap; gap: 56px; padding-top: 52px; }
   .notes { flex: 999 1 520px; min-width: 0; }
   .work { flex: 1 1 380px; min-width: 0; }

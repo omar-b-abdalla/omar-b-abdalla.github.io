@@ -2,13 +2,23 @@
 /**
  * A chess puzzle with drawn pieces. Each visit asks Lichess for a random puzzle;
  * if Lichess can't be reached (or asks us to slow down), one of a few saved Lichess puzzles is shown instead.
+ * The visitor picks a difficulty (Lichess's five levels); the choice is remembered in the browser.
  * Click (or tap) a piece, then the square to move it to.
  */
 ---
 <div class="card puzzle" data-chess>
   <div class="board" role="grid" aria-label="Chess board"></div>
   <div class="side">
-    <h3>Chess puzzle</h3>
+    <div class="head">
+      <h3>Chess puzzle</h3>
+      <select class="level" aria-label="Difficulty">
+        <option value="easiest">Easiest</option>
+        <option value="easier">Easier</option>
+        <option value="normal" selected>Normal</option>
+        <option value="harder">Harder</option>
+        <option value="hardest">Hardest</option>
+      </select>
+    </div>
     <p class="muted status" aria-live="polite">Loading a puzzle from Lichess…</p>
     <p class="muted small meta"></p>
     <div class="buttons">
@@ -30,7 +40,16 @@
   const meta = root.querySelector('.meta') as HTMLElement;
   const answerBtn = root.querySelector('.answer') as HTMLButtonElement;
   const nextBtn = root.querySelector('.next') as HTMLButtonElement;
+  const levelEl = root.querySelector('.level') as HTMLSelectElement;
   const FILES = 'abcdefgh';
+
+  /* The chosen difficulty, kept between visits. */
+  const LEVEL_KEY = 'chess-level';
+  try { const saved = localStorage.getItem(LEVEL_KEY); if (saved) levelEl.value = saved; } catch { /* private mode */ }
+  levelEl.addEventListener('change', () => {
+    try { localStorage.setItem(LEVEL_KEY, levelEl.value); } catch { /* private mode */ }
+    load();
+  });
 
   let puzzle: Puzzle, chess: Chess, step = 0, picked: Square | null = null, solver: 'w' | 'b' = 'w', done = false;
   /** The squares of the last move played, kept marked until the next move. */
@@ -45,15 +64,16 @@
   const startWait = () => { try { localStorage.setItem(WAIT_KEY, String(Date.now() + 60_000)); } catch { /* private mode */ } };
 
   async function fetchPuzzle(): Promise<Puzzle> {
-    if (Date.now() < waitUntil()) return { ...savedPuzzle(), saved: true };
-    for (const url of ['https://lichess.org/api/puzzle/next', 'https://lichess.org/api/puzzle/daily']) {
+    const level = levelEl.value;
+    if (Date.now() < waitUntil()) return { ...savedPuzzle(level), saved: true };
+    for (const url of [`https://lichess.org/api/puzzle/next?difficulty=${encodeURIComponent(level)}`, 'https://lichess.org/api/puzzle/daily']) {
       try {
         const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(6000) });
         if (response.status === 429) { startWait(); break; }
         if (response.ok) return fromLichess(await response.json());
       } catch { /* offline, timed out or a puzzle that doesn't check out: try the next source */ }
     }
-    return { ...savedPuzzle(), saved: true };
+    return { ...savedPuzzle(level), saved: true };
   }
 
   function sideName(c: 'w' | 'b') { return c === 'w' ? 'White' : 'Black'; }
@@ -88,9 +108,11 @@
 
   async function load() {
     nextBtn.disabled = true;
+    levelEl.disabled = true;
     status.textContent = 'Loading a puzzle from Lichess…';
     puzzle = await fetchPuzzle();
     nextBtn.disabled = false;
+    levelEl.disabled = false;
     chess = new Chess(puzzle.fen);
     solver = chess.turn();
     step = 0; picked = null; done = false;
@@ -170,6 +192,8 @@
   .board :global(.picked) { box-shadow: inset 0 0 0 3px var(--o3); }
   .side { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .side h3 { font-size: 20px; margin: 0; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .level { font: 14px var(--sans); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
   .side p { margin: 0; }
   .small { font-size: 14px; }
   .buttons { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }

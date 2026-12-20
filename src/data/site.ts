@@ -5,9 +5,16 @@
 
 export const person = {
   name: 'Omar Abdalla',
-  role: 'MS/PhD student · Computer Science · KAUST',
+  role: 'MS student · Computer Science · KAUST',
   intro:
-    'I am in the Bayesian Deep Learning group at KAUST. Before that, Software Engineering at KFUPM. This site holds my work and the notes I write as I learn.',
+    'I study probabilistic machine learning at KAUST: models that know what they do not know. This site holds my work, the notes I write as I learn, and a couple of puzzles.',
+  /** The About section of the home page, one string per paragraph. */
+  about: [
+    'I am an MS student in Computer Science at KAUST, in Prof. Maurizio Filippone’s Bayesian Deep Learning group. The question I keep coming back to is how a model can know what it does not know: how to put honest error bars on a prediction, and what those error bars are worth when a decision depends on them. That pulls me toward probabilistic machine learning, uncertainty quantification and reinforcement learning, where an agent has to act before it is sure.',
+    'I came to research from software engineering. At KFUPM I studied Software Engineering with a concentration in AI and machine learning, and graduated in 2026 with a 4.0 GPA and the President’s Medal, the university’s highest student honor. I like building things end to end: a Unix shell in C, a drone’s companion computer, a benchmark of nearest-neighbor indexes, and a reinforcement-learning agent for Super Mario Bros, which I built leading a team of five on KAUST’s Ibex cluster. I also interned at NEARMOTION in Riyadh, on navigation for the Riyadh Airports project.',
+    'I learn by writing. The notes on this site are the ones I write for my own courses, rewritten so that someone else can follow them: nothing appears before it is explained. For four years at KFUPM I was also a peer assistant, tutoring calculus and grading computer science courses, which taught me that an explanation is finished only when the other person can use it.',
+    'Away from the keyboard I train Kyokushin karate, where I hold a black belt and took 3rd place at the World Youth Championship in Tokyo, and I play chess: I was on the KFUPM team that won the Saudi university team championship two years in a row. If you want to talk about uncertainty, reinforcement learning or a chess position, write to me.',
+  ],
   email: 'omar.bahaeldin.abdalla@gmail.com',
   github: 'https://github.com/omar-b-abdalla',
   linkedin: 'https://www.linkedin.com/in/omar-b-abdalla',
@@ -54,7 +61,7 @@ export const projects: Project[] = [
 
 export const education = [
   { place: 'King Abdullah University of Science and Technology (KAUST)', when: 'Aug 2026 – present',
-    what: 'M.S./Ph.D. in Computer Science, Bayesian Deep Learning group, advised by Prof. Maurizio Filippone' },
+    what: 'M.S. in Computer Science (M.S./Ph.D. program), Bayesian Deep Learning group, advised by Prof. Maurizio Filippone' },
   { place: 'King Fahd University of Petroleum and Minerals (KFUPM)', when: 'May 2026',
     what: 'B.S. in Software Engineering, GPA 4.0/4.0, with a concentration in AI and Machine Learning' },
   { place: 'KAUST Academy AI Summer School', when: 'Jul – Aug 2024', what: 'Selected from 3,000+ applicants' },
