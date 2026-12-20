@@ -58,3 +58,6 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 500; line-height: 1.2; 
   .wrap { padding: 0 18px 40px; }
   .section-title { font-size: 28px; }
 }
+
+/* Latin names inside Arabic text are isolated in <bdi> (see src/i18n/bidi.ts); keep each on one line. */
+:root[lang='ar'] bdi { white-space: nowrap; }

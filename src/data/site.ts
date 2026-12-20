@@ -56,7 +56,7 @@ export const projects: Project[] = [
   { slug: 'kaggle-imbalanced-classification', title: 'Imbalanced classification on Kaggle', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/kaggle-imbalanced-classification',
     summary: 'Nine model families with tuned thresholds, stacking and blending for minority-class F1, plus an active-learning study.' },
   { slug: 'tazkyah', title: 'Tazkyah', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/tazkyah',
-    summary: 'A bilingual course platform with student, instructor and admin roles, built with React and MongoDB as a team project.' },
+    summary: 'A bilingual course platform with student, instructor and admin roles, built with React and MongoDB in a team of three.' },
   { slug: 'saudi-railway-system', title: 'Saudi Railway System', kind: 'Course project', link: 'https://github.com/omar-b-abdalla/saudi-railway-system',
     summary: 'A full-stack train booking system: schedules, seats, waitlists and staff, on React, Express and PostgreSQL.' },
 ];

@@ -1,5 +1,6 @@
 ---
 /** The list of note subjects by topic, in either language. The notes themselves are in English. */
+import T from '../components/T.astro';
 import Base from '../layouts/Base.astro';
 import { byTopic, getSubjects } from '../lib/notes';
 import { content, subjectText, topicName } from '../data/content';
@@ -19,9 +20,9 @@ const topics = byTopic(await getSubjects());
       <h2>{topicName(lang, topic)}</h2>
       {subjects.map((s) => (
         <a class="subject card" href={localPath(lang, `/notes/${s.slug}/`)}>
-          <span class="name">{subjectText(lang, s.slug, s.title, s.summary).title}</span>
+          <span class="name"><T lang={lang} text={subjectText(lang, s.slug, s.title, s.summary).title} /></span>
           <span class="muted course" dir="ltr">{s.course}</span>
-          <span class="summary">{subjectText(lang, s.slug, s.title, s.summary).summary}</span>
+          <span class="summary"><T lang={lang} text={subjectText(lang, s.slug, s.title, s.summary).summary} /></span>
           <span class="tag">{countNotes(lang, s.notes.length)}</span>
         </a>
       ))}

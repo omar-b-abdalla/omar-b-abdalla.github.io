@@ -62,6 +62,24 @@ const legend = ['SGD', 'Momentum', 'Adam', 'AdamW', 'Muon'].map((name, i) => ({ 
   });
   const targetDot = svg.querySelector('.target') as SVGEllipseElement;
 
+  // The SVG stretches to the hero's shape, so x and y scale differently (very differently on a
+  // phone held upright). Sizes are set in screen pixels and converted back, so the dots stay round
+  // and grow with the screen, and the rings keep the same shape on every screen.
+  function fitShapes() {
+    const box = svg.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const sx = box.width / 1000, sy = box.height / 460;
+    const r = Math.min(10, Math.max(6, box.width / 90));
+    drawn.forEach(({ dot }) => { dot.setAttribute('rx', (r / sx).toFixed(2)); dot.setAttribute('ry', (r / sy).toFixed(2)); });
+    const t = r * 0.45;
+    targetDot.setAttribute('rx', (t / sx).toFixed(2));
+    targetDot.setAttribute('ry', (t / sy).toFixed(2));
+    const ring = Math.max(box.width, box.height * 1.4) * 0.085;
+    rings.forEach((e, i) => { e.setAttribute('rx', ((i + 1) * ring / sx).toFixed(1)); e.setAttribute('ry', ((i + 1) * ring * 0.65 / sy).toFixed(1)); });
+  }
+  fitShapes();
+  new ResizeObserver(fitShapes).observe(svg);
+
   function draw() {
     rings.forEach((r) => { r.setAttribute('cx', target[0].toFixed(0)); r.setAttribute('cy', target[1].toFixed(0)); });
     targetDot.setAttribute('cx', target[0].toFixed(0));
@@ -109,6 +127,7 @@ const legend = ['SGD', 'Momentum', 'Adam', 'AdamW', 'Muon'].map((name, i) => ({ 
     mask-image: radial-gradient(ellipse at 40% 50%, #000 45%, transparent 78%); }
   .landscape :global(.rings ellipse) { fill: none; stroke: var(--ring); stroke-width: 1.5; }
   .landscape :global(polyline) { fill: none; stroke-width: 2; opacity: .6; }
+  @media (max-width: 640px) { .landscape :global(polyline) { stroke-width: 2.5; } }
   .cross { fill: none; stroke: var(--grid); stroke-width: 1.5; }
   .target { fill: var(--ink); }
   .hero-text { position: relative; pointer-events: none; padding: 104px 0 36px; display: flex; flex-direction: column; gap: 18px; min-height: 460px; }

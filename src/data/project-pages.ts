@@ -26,10 +26,10 @@ export const projectPages: Pages = {
       learned: 'Fixing the decision rules before training is what let us report the experiments that did not go our way as plainly as the ones that did.',
     },
     ar: {
-      context: 'مادة التعلّم المعزّز CS224، كاوست، خريف 2026.',
-      problem: 'يحتاج التعلّم العميق بطريقة Q عادةً إلى شبكة هدف وذاكرة لإعادة التجارب كي يستقر. تقول طريقة PQN (Gallici وزملاؤه، 2025) إن طبقة LayerNorm والبيئات المتوازية وعوائد λ تغني عنهما. اختبرنا هذا الادعاء في بيئة Super Mario Bros الخاصة بالمادة.',
-      built: 'درّبنا PQN ووكيل Double DQN الأساسي للمادة من الصفر، كلٌّ منهما خمسة ملايين خطوة وبثلاث بذور عشوائية، وأضفنا ثلاث تجارب: حذف LayerNorm، وتغيير قيمة λ، واختبار موضع LayerNorm في الشبكة. بلغ ذلك 33 تشغيلًا للتدريب على حاسوب Ibex في كاوست. أبقينا المرحلة 2-1 خارج التدريب والضبط، واخترنا النموذج المسلَّم بقاعدة كتبناها قبل التشغيل.',
-      result: 'اجتاز الوكيل المسلَّم مرحلتين في برنامج التقييم الخاص بالمادة. كل شكل وجدول في التقرير يُعاد إنتاجه ببرنامج من النتائج المسجّلة، وفي التقرير جدول يقارن ما توقعناه بما أظهرته التجارب.',
+      context: 'مقرر التعلّم المعزّز CS224، كاوست، خريف 2026.',
+      problem: 'يحتاج التعلّم العميق بطريقة Q عادةً إلى شبكة هدف وذاكرة لإعادة التجارب كي يستقر. تقول طريقة PQN (Gallici وزملاؤه، 2025) إن طبقة LayerNorm والبيئات المتوازية وعوائد λ تغني عنهما. اختبرنا هذا الادعاء في بيئة Super Mario Bros الخاصة بالمقرر.',
+      built: 'درّبنا PQN ووكيل Double DQN الأساسي للمقرر من الصفر، كلٌّ منهما خمسة ملايين خطوة وبثلاث بذور عشوائية، وأضفنا ثلاث تجارب: حذف LayerNorm، وتغيير قيمة λ، واختبار موضع LayerNorm في الشبكة. بلغ ذلك 33 تشغيلًا للتدريب على حاسوب Ibex في كاوست. أبقينا المرحلة 2-1 خارج التدريب والضبط، واخترنا النموذج المسلَّم بقاعدة كتبناها قبل التشغيل.',
+      result: 'اجتاز الوكيل المسلَّم مرحلتين في برنامج التقييم الخاص بالمقرر. كل شكل وجدول في التقرير يُعاد إنتاجه ببرنامج من النتائج المسجّلة، وفي التقرير جدول يقارن ما توقعناه بما أظهرته التجارب.',
       learned: 'تثبيت قواعد القرار قبل التدريب هو ما سمح لنا بأن نعرض التجارب التي خالفت توقعاتنا بالوضوح نفسه الذي عرضنا به التجارب التي وافقتها.',
     },
   },
@@ -42,7 +42,7 @@ export const projectPages: Pages = {
       learned: 'Speed changed by up to about 20% between identical runs, so a throughput number means little without the conditions it was measured under.',
     },
     ar: {
-      context: 'مادة قواعد البيانات CS245، كاوست، خريف 2026. مشروع فردي.',
+      context: 'مقرر قواعد البيانات CS245، كاوست، خريف 2026. مشروع فردي.',
       problem: 'يوازن فهرس البحث عن الجار الأقرب بين الدقة والسرعة والذاكرة، والمقارنة العادلة بين أنواع الفهارس أصعب مما تبدو: الذاكرة المؤقتة والتعادل في الإجابات الصحيحة والتذبذب بين التشغيلات كلها تغيّر الأرقام.',
       built: 'حزمة لقياس أداء LSH وIVF-Flat وIVF+PQ (مع إعادة الترتيب ومن دونها) وHNSW على مجموعة SIFT1M، ببذور ثابتة وتشغيلات إحماء وإجابات صحيحة تراعي التعادل. يكتب كل تشغيل ملف CSV وشكلًا من أربع لوحات وملخصًا، وتُولَّد أرقام التقرير من هذه الملفات.',
       result: 'على المليون متجه كاملة، وعند دقة recall@10 لا تقل عن 0.95، بلغ HNSW (efSearch 64) دقة 0.982 بسرعة 7,217 استعلامًا في الثانية وفهرس حجمه 784 ميغابايت، بينما بلغ البحث الشامل 115 استعلامًا في الثانية. ولم يصل LSH ولا IVF+PQ دون إعادة ترتيب إلى 0.95.',
@@ -58,11 +58,11 @@ export const projectPages: Pages = {
       learned: 'Ctrl+C has to stop the command in the foreground and leave the shell running, which means deciding who receives the signal, not just catching it.',
     },
     ar: {
-      context: 'مادة نظم التشغيل ICS 433، جامعة الملك فهد، ربيع 2026. فريق من أربعة.',
-      problem: 'كتابة صدفة أوامر طريق مباشر للتعرّف على استدعاءات النظام وراء كل أمر: إنشاء العمليات واستبدال برنامجها وانتظارها، والتعامل مع الإشارات دون أن تتوقف الصدفة نفسها.',
-      built: 'صدفة بأسلوب POSIX بلغة C11، فيها سطر أوامر يعرض المجلد الحالي، وأربعة أوامر مدمجة، وتشغيل الأوامر الخارجية عبر fork وexecvp وwaitpid، وسجل أوامر في مخزن دائري، ووضع ‎--inspect‎ يعرض وقت المعالج والذاكرة والملفات المفتوحة لكل عملية. كان نصيبي المحلّل والحلقة الرئيسية (تقسيم الأوامر، وحدود طول الإدخال، ومعالجة Ctrl+C باستخدام sigaction)، واختبارات الوحدات للمحلّل والأوامر المدمجة والسجل، وملف Makefile.',
+      context: 'مقرر نظم التشغيل ICS 433، جامعة الملك فهد، ربيع 2026. فريق من أربعة.',
+      problem: 'كتابة واجهة أوامر (Shell) طريق مباشر للتعرّف على استدعاءات النظام وراء كل أمر: إنشاء العمليات واستبدال برنامجها وانتظارها، والتعامل مع الإشارات دون أن تتوقف الواجهة نفسها.',
+      built: 'واجهة أوامر بأسلوب POSIX بلغة C11، فيها سطر أوامر يعرض المجلد الحالي، وأربعة أوامر مدمجة، وتشغيل الأوامر الخارجية عبر fork وexecvp وwaitpid، وسجل أوامر في مخزن دائري، ووضع ‎--inspect‎ يعرض وقت المعالج والذاكرة والملفات المفتوحة لكل عملية. كان نصيبي المحلّل والحلقة الرئيسية (تقسيم الأوامر، وحدود طول الإدخال، ومعالجة Ctrl+C باستخدام sigaction)، واختبارات الوحدات للمحلّل والأوامر المدمجة والسجل، وملف Makefile.',
       result: '32 اختبار وحدة، ونسخة مبنية مع AddressSanitizer لفحص سلامة الذاكرة، وقياس لزمن دورة fork وexec.',
-      learned: 'يجب أن يوقف Ctrl+C الأمر الجاري ويُبقي الصدفة تعمل، وهذا يعني تحديد من يستقبل الإشارة، لا مجرد التقاطها.',
+      learned: 'يجب أن يوقف Ctrl+C الأمر الجاري ويُبقي الواجهة تعمل، وهذا يعني تحديد من يستقبل الإشارة، لا مجرد التقاطها.',
     },
   },
   skylink: {
@@ -83,14 +83,14 @@ export const projectPages: Pages = {
   },
   chartwise: {
     en: {
-      context: 'KAUST AI Summer School, 2024. A team of four: Sameer, Abdullah, Omar and me.',
+      context: 'KAUST AI Summer School, 2024. A team of four: Sameer, Abdullah, Omar H. and me (Omar B.).',
       problem: 'An analyst’s answers are spread across documents, chart images, web pages and databases, and a plain chatbot sees none of them.',
       built: 'A Streamlit assistant with a retrieval-augmented pipeline: it splits a complex question into parts, retrieves from a Chroma vector store with several rephrasings of each query, reads charts with the ChartGemma vision-language model, turns questions about a PostgreSQL database into SQL, and can add a web search.',
       result: 'Third place among more than 50 projects at the summer school.',
       learned: 'Different questions need different sources, so the pipeline first analyses each question and routes it (to the documents, the database or the web) before it retrieves anything.',
     },
     ar: {
-      context: 'مدرسة كاوست الصيفية للذكاء الاصطناعي، 2024. فريق من أربعة: سمير وعبدالله وعمر وأنا.',
+      context: 'مدرسة كاوست الصيفية للذكاء الاصطناعي، 2024. فريق من أربعة: سمير وعبدالله وعمر ح. وأنا (عمر ب.).',
       problem: 'إجابات المحلّل موزعة بين المستندات وصور الرسوم البيانية وصفحات الويب وقواعد البيانات، وروبوت المحادثة العادي لا يرى أيًّا منها.',
       built: 'مساعد مبني على Streamlit بخط استرجاع معزّز: يقسّم السؤال المركّب إلى أجزاء، ويسترجع من قاعدة متجهات Chroma بعدة صياغات لكل سؤال، ويقرأ الرسوم البيانية بنموذج ChartGemma، ويحوّل الأسئلة عن قاعدة PostgreSQL إلى استعلامات SQL، ويمكنه إضافة بحث على الويب.',
       result: 'المركز الثالث من بين أكثر من 50 مشروعًا في المدرسة الصيفية.',
@@ -106,7 +106,7 @@ export const projectPages: Pages = {
       learned: 'The first digit model gave the same output for every check: padding made the inputs nearly constant and the CTC blank symbol won. Five small fixes did not break the pattern; a deeper CNN that pools only along the height did, lifting digit accuracy from 0.331 to 0.940.',
     },
     ar: {
-      context: 'مادة معالجة اللغات الطبيعية ICS 472، جامعة الملك فهد، ربيع 2026. مع زميلي راشد.',
+      context: 'مقرر معالجة اللغات الطبيعية ICS 472، جامعة الملك فهد، ربيع 2026. مع زميلي راشد.',
       problem: 'يكتب الشيك البنكي العربي المبلغ مرتين، بالأرقام وبالحروف، ويجب العثور على الاثنين وقراءتهما من صورة ممسوحة.',
       built: 'كاشف YOLOv8s يحدد موضع المبلغين، وشبكة CRNN مع فك ترميز CTC تقرأ الأرقام، وقارئ للمبلغ المكتوب بالحروف يصحّح ناتجه بالمطابقة التقريبية مع عبارات الأعداد العربية الصحيحة.',
       result: 'دقة كشف 0.953 عند IoU 0.5، ودقة 0.940 في قراءة الأرقام على المقاطع التي قصّها الكاشف نفسه، ونسبة خطأ في الحروف 0.177 للمبلغ المكتوب بعد التصحيح.',
@@ -122,7 +122,7 @@ export const projectPages: Pages = {
       learned: 'One prefix byte that tells leaves from inner nodes (0x00 against 0x01) is what keeps a Merkle tree from accepting a forged proof.',
     },
     ar: {
-      context: 'مادة التشفير التطبيقي CS 232، كاوست، خريف 2026. مع زميلي صالح.',
+      context: 'مقرر التشفير التطبيقي CS 232، كاوست، خريف 2026. مع زميلي صالح.',
       problem: 'تبدو الصيغة SHA-256(secret ‖ message) رمزًا لمصادقة الرسائل، لكن من يرى وسمًا صحيحًا واحدًا يستطيع تزوير وسوم لرسائل أطول بهجوم تمديد الطول.',
       built: 'خوارزمية SHA-256 من الصفر بمكتبة بايثون القياسية وحدها، وهجوم تمديد الطول على الرمز الساذج، وHMAC-SHA256 للحماية، وشجرة ميركل بفصل للنطاقات مع براهين الانتماء، وتزوير كامل ضد واجهة HTTP تعتمد على الطلبات الموقّعة.',
       result: 'ينجح التزوير ضد الرمز الساذج ويفشل ضد HMAC. يجتاز التنفيذ متجهات اختبار NIST لخوارزمية SHA-256، ومنها رسالة المليون حرف a، وتتكرر نتائج التجارب ذات البذرة الثابتة بايتًا ببايت.',
@@ -138,7 +138,7 @@ export const projectPages: Pages = {
       learned: 'Below a certain score, metric gains often did not show up in the rendered image, so every claimed improvement had to be checked by eye.',
     },
     ar: {
-      context: 'المشروع النهائي لمادة ICS 483، جامعة الملك فهد، ربيع 2026. فريق من ثلاثة بإشراف عضو هيئة تدريس.',
+      context: 'المشروع النهائي لمقرر ICS 483، جامعة الملك فهد، ربيع 2026. فريق من ثلاثة بإشراف عضو هيئة تدريس.',
       problem: 'يضع نموذج AnyDoor جسمًا مرجعيًّا في مشهد جديد دون ضبط إضافي، ونتائجه جيدة في المتوسط، لكنه يفشل في الحالات الصعبة بصريًّا. أردنا أن نعرف سبب فشلها.',
       built: 'مجموعة اختبار من 100 حالة صعبة تُقيَّم بمقاييس DINO وCLIP وLPIPS والانسجام، وتسع تجارب حذف، وتدخّلان موجّهان. والتقرير ورقة قصيرة في المستودع.',
       result: 'خطوة تآكل في المعالجة المسبقة لنموذج AnyDoor تفرّغ قناع الأجسام الرفيعة، فتبقى 22 حالة من 100 بعيدة عن أي تعديل في خريطة الترددات العالية. والتدخلات التي يفيد كلٌّ منها وحده لا تتراكم: جمع اثنين منها أحدث تداخلًا ضارًّا في 63 حالة من 100.',
@@ -154,9 +154,9 @@ export const projectPages: Pages = {
       learned: 'Both failures were the model ignoring its input, once through a decoder that wrote the same likely sentence and once through attention to padding, and both were found by reading what the model actually output.',
     },
     ar: {
-      context: 'مادة التعلّم العميق ICS 471، جامعة الملك فهد، خريف 2025. مشروع جماعي، وهذا نصيبي منه.',
+      context: 'مقرر التعلّم العميق ICS 471، جامعة الملك فهد، خريف 2025. مشروع جماعي، وهذا نصيبي منه.',
       problem: 'انطلاقًا من نقاط الجسم واليدين والوجه والشفتين لشخص يؤدي الإشارة (86 نقطة في كل إطار)، اكتب جملة لغة الإشارة السعودية، باستخدام مجموعة بيانات إشارة.',
-      built: 'نموذج AutoSign الذي يحوّل تسلسل الوضعيات إلى نص مباشرة بمفكّك GPT-2، ومجموعة إصلاحات لنموذج المحوّل الأساسي في المادة، نُشرت ملفَّ تعديلات لأن الشيفرة الأصلية بلا ترخيص.',
+      built: 'نموذج AutoSign الذي يحوّل تسلسل الوضعيات إلى نص مباشرة بمفكّك GPT-2، ومجموعة إصلاحات لنموذج المحوّل الأساسي في المقرر، نُشرت ملفَّ تعديلات لأن الشيفرة الأصلية بلا ترخيص.',
       result: 'انخفضت نسبة الخطأ في الكلمات لنموذج AutoSign على مجموعة التطوير من 90.0% بعد الحقبة الأولى إلى 61.7% بعد 24 حقبة. أما النموذج الأساسي كما نُشر فلم ينزل عن 100%، والسبب حشو لم يُطلب من الانتباه الذاتي تجاهله.',
       learned: 'كان الفشلان كلاهما تجاهلًا من النموذج لمدخلاته، مرة عبر مفكّك يكتب الجملة الأكثر احتمالًا نفسها، ومرة عبر الانتباه إلى الحشو، واكتُشف كلاهما بقراءة ما يخرجه النموذج فعلًا.',
     },
@@ -170,11 +170,11 @@ export const projectPages: Pages = {
       learned: 'Compression and decompression reach largely different code, so a campaign on one mode alone badly understates what fuzzing can reach.',
     },
     ar: {
-      context: 'مادة اختبار البرمجيات SWE 326، جامعة الملك فهد، خريف 2025. فريق من ثلاثة.',
-      problem: 'ما مقدار شيفرة bzip2 الذي يصل إليه أداة التشويش فعلًا، ولماذا يبقى الباقي معتمًا؟',
-      built: 'رسوم تدفّق التحكم لنسخة bzip2 ذات الملف الواحد، وحملتا تشويش بأداة AFL++ تجاوزت كلٌّ منهما 24 ساعة (للضغط وفك الضغط)، وتقارير تغطية بأداة lcov، وبرنامج يلوّن التغطية على الرسوم.',
+      context: 'مقرر اختبار البرمجيات SWE 326، جامعة الملك فهد، خريف 2025. فريق من ثلاثة.',
+      problem: 'ما مقدار شيفرة bzip2 الذي تصل إليه أداة الاختبار الضبابي فعلًا، ولماذا يبقى الباقي معتمًا؟',
+      built: 'رسوم تدفّق التحكم لنسخة bzip2 ذات الملف الواحد، وحملتا اختبار ضبابي بأداة AFL++ تجاوزت كلٌّ منهما 24 ساعة (للضغط وفك الضغط)، وتقارير تغطية بأداة lcov، وبرنامج يلوّن التغطية على الرسوم.',
       result: 'بلغت الحملتان معًا تغطية 65.9% من الأسطر (1,986 من 3,013 سطرًا) و63.2% من الدوال، مقابل 41.8% و28.5% من الأسطر لكل حملة وحدها.',
-      learned: 'يصل الضغط وفك الضغط إلى أجزاء مختلفة إلى حد كبير من الشيفرة، فحملة على وضع واحد وحده تقلّل كثيرًا من تقدير ما يمكن أن يصل إليه التشويش.',
+      learned: 'يصل الضغط وفك الضغط إلى أجزاء مختلفة إلى حد كبير من الشيفرة، فحملة على وضع واحد وحده تقلّل كثيرًا من تقدير ما يمكن أن يصل إليه الاختبار الضبابي.',
     },
   },
   'kaggle-imbalanced-classification': {
@@ -186,7 +186,7 @@ export const projectPages: Pages = {
       learned: 'With a rare class the decision threshold is a parameter to tune like any other: the best blend used 0.39, not the default 0.5.',
     },
     ar: {
-      context: 'مادة تعلّم الآلة ICS 485، جامعة الملك فهد، خريف 2025. مسابقة للمادة على Kaggle.',
+      context: 'مقرر تعلّم الآلة ICS 485، جامعة الملك فهد، خريف 2025. مسابقة للمقرر على Kaggle.',
       problem: 'مسابقة خاصة على Kaggle لجدول مجهول الأسماء: إحدى عشرة خاصية، وقيم مفقودة، وتصنيف ثنائي إحدى فئتيه أندر بكثير، والتقييم بمقياس F1 للفئة النادرة.',
       built: 'مسار عمل كامل في دفتر واحد: فحص البيانات (كانت إحدى الخواص نسخة مكبّرة من أخرى، وكان غياب القيمة نفسه مفيدًا للتنبؤ)، وتسع عائلات من النماذج بعتبات قرار مضبوطة، ودمج النماذج تكديسًا ومزجًا. ودفتر ثانٍ يسأل كم تسمية يحتاج النموذج، بالتعلّم النشط.',
       result: 'على التنبؤات خارج الطيّات بلغ أفضل مزيج (70% XGBoost و20% LightGBM و10% CatBoost، بعتبة 0.39) قيمة F1 تساوي 0.70. وفي دراسة التعلّم النشط بلغت طريقتا أقل ثقة والإنتروبيا كلتاهما F1 تساوي 0.51 للفئة النادرة بـ350 تسمية.',
@@ -195,14 +195,14 @@ export const projectPages: Pages = {
   },
   tazkyah: {
     en: {
-      context: 'SWE 363 Web Engineering, KFUPM. A team project.',
+      context: 'SWE 363 Web Engineering, KFUPM. A team of three.',
       problem: 'A children’s education initiative needed one site to host its courses and explain its mission to parents.',
       built: 'A course platform with three roles: students sign up, enroll, attend lectures and get materials; instructors add courses, run online classes and share resources; admins manage users, content and the initiative’s details. React on the front end, Node.js with MongoDB behind it, and a documented REST API.',
       result: 'A working platform with authentication, enrollment and resource management, and data models for users, people, courses, resources and enrollments.',
       learned: 'The three roles set the shape of the whole system: each has its own routes in the API and its own permissions.',
     },
     ar: {
-      context: 'مادة هندسة الويب SWE 363، جامعة الملك فهد. مشروع جماعي.',
+      context: 'مقرر هندسة الويب SWE 363، جامعة الملك فهد. فريق من ثلاثة.',
       problem: 'احتاجت مبادرة لتعليم الأطفال موقعًا واحدًا تستضيف فيه دوراتها وتشرح رسالتها للآباء.',
       built: 'منصة دورات بثلاثة أدوار: الطلاب يسجّلون ويلتحقون بالدورات ويحضرون المحاضرات ويحصلون على المواد، والمدرّسون يضيفون الدورات ويقدّمون الحصص عبر الإنترنت ويشاركون الموارد، والمشرفون يديرون المستخدمين والمحتوى وبيانات المبادرة. واجهة React، وخادم Node.js مع MongoDB، وواجهة REST موثّقة.',
       result: 'منصة تعمل فيها المصادقة والالتحاق بالدورات وإدارة الموارد، مع نماذج بيانات للمستخدمين والأشخاص والدورات والموارد والالتحاقات.',
@@ -218,7 +218,7 @@ export const projectPages: Pages = {
       learned: 'The schema came first, from an EER diagram, and every feature and report sits on top of it.',
     },
     ar: {
-      context: 'مادة نظم قواعد البيانات ICS 321، جامعة الملك فهد، خريف 2024. فريق من ثلاثة.',
+      context: 'مقرر نظم قواعد البيانات ICS 321، جامعة الملك فهد، خريف 2024. فريق من ثلاثة.',
       problem: 'نظام حجز لشبكة قطارات سعودية، يبدأ من قاعدة بيانات صمّمها الفريق من مخطط EER.',
       built: 'مخطط PostgreSQL من 12 جدولًا، وخادم Express بكلمات مرور مشفّرة بخوارزمية bcrypt وجلسات JWT ومسارات مقيّدة بالأدوار، وواجهة React. يبحث الركاب عن الرحلات ويختارون مقاعدهم من خريطة المقاعد ويضيفون المرافقين ويدفعون ويطبعون التذاكر، ويحجز الموظفون نيابة عن الركاب ويديرون قوائم الانتظار ويعيّنون الطواقم، ويقرأ المديرون التقارير.',
       result: 'مسار حجز كامل مع رسائل تأكيد بالبريد، وتقارير مثل القطارات العاملة اليوم، وركاب الولاء في قوائم الانتظار لكل درجة، ومتوسط نسبة الإشغال لكل قطار.',

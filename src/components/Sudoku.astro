@@ -6,7 +6,7 @@
  * - clashing digits in red, a mistake count, undo and redo, erase, a hint, and "fill notes";
  * - the pad shows how many of each digit are left;
  * - keyboard play: arrows, 1–9, Backspace, N for notes, Ctrl+Z / Ctrl+Y;
- * - the game is saved in the browser, so a reload keeps it.
+ * - every page load deals a new puzzle with the timer at zero; only the chosen level is remembered.
  * Text comes from `t` (English or Arabic); the board stays left to right in both.
  */
 import { strings, type Lang } from '../i18n/strings';
@@ -55,7 +55,7 @@ const t = strings[lang].sudoku;
   const leftEl = root.querySelector('.left') as HTMLElement;
   const mistakesEl = root.querySelector('.mistakes') as HTMLElement;
   const notesBtn = root.querySelector('.notes-btn') as HTMLButtonElement;
-  const SAVE_KEY = 'sudoku-game-v2';
+  const SAVE_KEY = 'sudoku-level';
 
   type Game = ReturnType<typeof newGame>;
   let game: Game;
@@ -77,21 +77,22 @@ const t = strings[lang].sudoku;
     return cell;
   });
 
-  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(game)); } catch { /* storage off */ } };
+  // Only the level is kept between visits; the game itself starts fresh on every load.
+  const save = () => { try { localStorage.setItem(SAVE_KEY, game.difficulty); } catch { /* storage off */ } };
 
   function start(level = levelEl.value as keyof typeof DIFFICULTY) {
     game = newGame(makePuzzle(Date.now(), DIFFICULTY[level]), level);
     sel = -1; focusDigit = 0;
     save();
     render();
+    timeEl.textContent = clock(game.seconds);
   }
 
-  function restore() {
+  function savedLevel() {
     try {
-      const saved = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null');
-      if (saved && !saved.done && Array.isArray(saved.values)) { game = saved; levelEl.value = game.difficulty; render(); return true; }
-    } catch { /* a broken save starts a new game */ }
-    return false;
+      const level = localStorage.getItem(SAVE_KEY);
+      if (level && level in DIFFICULTY) levelEl.value = level;
+    } catch { /* storage off */ }
   }
 
   function render() {
@@ -192,10 +193,10 @@ const t = strings[lang].sudoku;
     if (!game || game.done || document.hidden) return;
     game.seconds += 1;
     timeEl.textContent = clock(game.seconds);
-    if (game.seconds % 10 === 0) save();
   }, 1000);
 
-  if (!restore()) start();
+  savedLevel();
+  start();
   timeEl.textContent = clock(game.seconds);
 </script>
 

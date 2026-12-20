@@ -1,0 +1,12 @@
+---
+/**
+ * Prints a piece of text. In Arabic, Latin runs inside it are isolated in <bdi>
+ * so that names, numbers and punctuation keep their order (see src/i18n/bidi.ts).
+ */
+import { splitLatin } from '../i18n/bidi';
+
+interface Props { text: string; lang: string }
+const { text, lang } = Astro.props;
+const runs = lang === 'ar' ? splitLatin(text) : [{ text, latin: false }];
+---
+{runs.map((r) => (r.latin ? <bdi dir="ltr">{r.text}</bdi> : r.text))}

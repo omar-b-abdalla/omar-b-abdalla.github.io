@@ -3,6 +3,7 @@
  * A subject's page in either language: its story first, then its chapters.
  * On the Arabic page the titles of the subject are translated; the notes it links to are in English.
  */
+import T from '../components/T.astro';
 import Base from '../layouts/Base.astro';
 import type { Subject } from '../lib/notes';
 import { subjectText, topicName } from '../data/content';
@@ -17,9 +18,9 @@ const chapters = subject.notes.filter((n) => n.slug !== 'story');
 ---
 <Base lang={lang} path={`/notes/${subject.slug}/`} title={text.title} description={text.summary}>
   <p class="crumbs sans"><a href={localPath(lang, '/notes/')}>{t.title}</a> · {topicName(lang, subject.topic)}</p>
-  <h1 class="page-title">{text.title}</h1>
+  <h1 class="page-title"><T lang={lang} text={text.title} /></h1>
   <p class="muted course sans" dir="ltr">{subject.course}</p>
-  <p class="summary">{text.summary}</p>
+  <p class="summary"><T lang={lang} text={text.summary} /></p>
   {t.language && <p class="muted language sans">{t.language}</p>}
   {story && (
     <a class="story card" href={`/notes/${subject.slug}/story/`}>

@@ -3,6 +3,7 @@
  * The home page in either language: the optimizers, About, notes by topic, selected work and the puzzles.
  * src/pages/index.astro and src/pages/ar/index.astro both render this view.
  */
+import T from '../components/T.astro';
 import Base from '../layouts/Base.astro';
 import Optimizers from '../components/Optimizers.astro';
 import ChessPuzzle from '../components/ChessPuzzle.astro';
@@ -25,7 +26,7 @@ const selected = projects.filter((p) => p.selected);
   <section id="about" class="about">
     <img class="portrait" src="/photo.jpg" alt={person.name} width="400" height="400" />
     <h2 class="section-title">{t.about}</h2>
-    {person.about.map((paragraph) => <p>{paragraph}</p>)}
+    {person.about.map((paragraph) => <p><T lang={lang} text={paragraph} /></p>)}
     <p class="more"><a href={at('/cv/')}>{t.cvLink}</a> · <a href={`mailto:${person.email}`}>{person.email}</a></p>
   </section>
 
@@ -51,8 +52,8 @@ const selected = projects.filter((p) => p.selected);
       {selected.map((p, i) => (
         <div class={`row${i === selected.length - 1 ? ' rows-end' : ''}`}>
           <div>
-            <h3><a href={at(`/projects/${p.slug}/`)}>{p.title}</a></h3>
-            <p>{p.summary}</p>
+            <h3><a href={at(`/projects/${p.slug}/`)}><T lang={lang} text={p.title} /></a></h3>
+            <p><T lang={lang} text={p.summary} /></p>
           </div>
         </div>
       ))}
