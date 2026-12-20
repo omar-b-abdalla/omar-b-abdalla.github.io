@@ -34,7 +34,7 @@ import { education, experience, honors, person, projects } from '../data/site';
     <ul class="honors">{honors.map((h) => <li>{h}</li>)}</ul>
   </section>
 
-  <p class="muted contact">Contact: {person.email}</p>
+  <p class="muted contact">Contact: <a href={`mailto:${person.email}`}>{person.email}</a></p>
 </Base>
 
 <style>

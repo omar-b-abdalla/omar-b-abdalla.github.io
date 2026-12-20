@@ -29,7 +29,7 @@ const ownNumber = Number(/^(?:Chapter|Lecture)\s*(\d+)/i.exec(note.title)?.[1]);
 const place = note.number === null ? 'The whole subject' : ownNumber === note.number ? `Chapter ${note.number} of ${chapterCount}` : `Part ${note.number} of ${chapterCount}`;
 const updated = note.updated ? new Date(`${note.updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : null;
 const source = note.entry.filePath
-  ? `https://github.com/Drob99/devnotes/blob/main/${path.relative(DEVNOTES_DIR, path.resolve(note.entry.filePath)).split(path.sep).map(encodeURIComponent).join('/')}`
+  ? `https://github.com/omar-b-abdalla/devnotes/blob/main/${path.relative(DEVNOTES_DIR, path.resolve(note.entry.filePath)).split(path.sep).map(encodeURIComponent).join('/')}`
   : null;
 const href = (n: Note) => `/notes/${subject.slug}/${n.slug}/`;
 ---

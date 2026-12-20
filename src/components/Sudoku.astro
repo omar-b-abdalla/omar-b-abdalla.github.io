@@ -1,92 +1,246 @@
 ---
 /**
- * A medium Sudoku, made in the page on each visit (about 32 givens, one solution).
- * Pick a cell, then type a digit or use the pad. Arrow keys move; Backspace erases.
+ * Sudoku made in the page (one solution, three levels), with the tools of a good Sudoku app:
+ * - picking a cell lights up its row, column and box, and every cell with the same digit, notes included;
+ * - pencil notes, which a placed digit removes from its row, column and box;
+ * - clashing digits in red, a mistake count, undo and redo, erase, a hint, and "fill notes";
+ * - the pad shows how many of each digit are left;
+ * - keyboard play: arrows, 1–9, Backspace, N for notes, Ctrl+Z / Ctrl+Y;
+ * - the game is saved in the browser, so a reload keeps it.
+ * Text comes from `t` (English or Arabic); the board stays left to right in both.
  */
+import { strings, type Lang } from '../i18n/strings';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = strings[lang].sudoku;
 ---
-<div class="card sudoku" data-sudoku>
-  <div class="grid" tabindex="0" role="grid" aria-label="Sudoku grid. Pick a cell, then type a digit."></div>
+<div class="card sudoku" data-sudoku data-t={JSON.stringify(t)} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+  <div class="board-wrap" dir="ltr">
+    <div class="grid" tabindex="0" role="grid" aria-label={t.gridLabel}></div>
+  </div>
   <div class="side">
-    <h3>Sudoku</h3>
-    <p class="muted"><span>Medium.</span> <span class="left" aria-live="polite"></span></p>
-    <div class="pad">
-      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => <button type="button" class="btn" data-n={d}>{d}</button>)}
-      <button type="button" class="btn wide" data-n="0">Erase</button>
-      <button type="button" class="btn wide" data-new>New puzzle</button>
+    <div class="head">
+      <h3>{t.title}</h3>
+      <select class="level" aria-label={t.level}>
+        <option value="easy">{t.easy}</option>
+        <option value="medium" selected>{t.medium}</option>
+        <option value="hard">{t.hard}</option>
+      </select>
+    </div>
+    <p class="stats muted sans"><span class="time">0:00</span> · <span class="mistakes"></span> · <span class="left" aria-live="polite"></span></p>
+    <div class="pad" dir="ltr">
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => <button type="button" class="digit" data-n={d}><span>{d}</span><small></small></button>)}
+    </div>
+    <div class="tools">
+      <button type="button" class="btn" data-act="undo" title="Ctrl+Z">{t.undo}</button>
+      <button type="button" class="btn" data-act="erase" title="Backspace">{t.erase}</button>
+      <button type="button" class="btn notes-btn" data-act="notes" aria-pressed="false" title="N">{t.notes} <b class="onoff">{t.off}</b></button>
+      <button type="button" class="btn" data-act="fill">{t.fill}</button>
+      <button type="button" class="btn" data-act="hint">{t.hint}</button>
+      <button type="button" class="btn" data-act="new">{t.newGame}</button>
     </div>
   </div>
 </div>
 
 <script>
   import { makePuzzle } from '../lib/sudoku.mjs';
+  import { DIFFICULTY, newGame, place, toggleNote, erase, undo, redo, conflicts, fillNotes, remaining, hint, isGiven, noteList } from '../lib/sudoku-game.mjs';
 
   const root = document.querySelector('[data-sudoku]') as HTMLElement;
+  const t = JSON.parse(root.dataset.t!);
   const gridEl = root.querySelector('.grid') as HTMLElement;
-  const left = root.querySelector('.left') as HTMLElement;
-  let puzzle: number[], solution: number[], grid: number[], sel = -1;
+  const levelEl = root.querySelector('.level') as HTMLSelectElement;
+  const timeEl = root.querySelector('.time') as HTMLElement;
+  const leftEl = root.querySelector('.left') as HTMLElement;
+  const mistakesEl = root.querySelector('.mistakes') as HTMLElement;
+  const notesBtn = root.querySelector('.notes-btn') as HTMLButtonElement;
+  const SAVE_KEY = 'sudoku-game-v2';
 
-  function fresh() {
-    ({ puzzle, solution } = makePuzzle(Date.now(), 32));
-    grid = puzzle.slice();
-    sel = -1;
+  type Game = ReturnType<typeof newGame>;
+  let game: Game;
+  let sel = -1;
+  /** The digit lit up across the board: the selected cell's digit, or the last one pressed on the pad. */
+  let focusDigit = 0;
+  let notesMode = false;
+
+  // The 81 cells are made once; render() only changes their classes and text.
+  const cells = Array.from({ length: 81 }, (_, i) => {
+    const cell = document.createElement('div');
+    const r = Math.floor(i / 9), c = i % 9;
+    cell.className = 'cell';
+    cell.dataset.i = String(i);
+    cell.setAttribute('role', 'gridcell');
+    if (c % 3 === 2 && c < 8) cell.classList.add('box-right');
+    if (r % 3 === 2 && r < 8) cell.classList.add('box-bottom');
+    gridEl.appendChild(cell);
+    return cell;
+  });
+
+  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(game)); } catch { /* storage off */ } };
+
+  function start(level = levelEl.value as keyof typeof DIFFICULTY) {
+    game = newGame(makePuzzle(Date.now(), DIFFICULTY[level]), level);
+    sel = -1; focusDigit = 0;
+    save();
     render();
   }
 
-  function render() {
-    gridEl.textContent = '';
-    grid.forEach((v, i) => {
-      const r = Math.floor(i / 9), c = i % 9;
-      const cell = document.createElement('div');
-      const given = puzzle[i] !== 0, wrong = v !== 0 && v !== solution[i];
-      cell.className = `cell${given ? ' given' : ''}${wrong ? ' wrong' : ''}${i === sel ? ' sel' : ''}`;
-      cell.dataset.i = String(i);
-      cell.setAttribute('role', 'gridcell');
-      cell.setAttribute('aria-label', `row ${r + 1}, column ${c + 1}, ${v || 'empty'}${wrong ? ', wrong' : ''}`);
-      cell.style.borderWidth = `${r % 3 === 0 ? 2.5 : 1}px ${c === 8 ? 2.5 : 0}px ${r === 8 ? 2.5 : 0}px ${c % 3 === 0 ? 2.5 : 1}px`;
-      cell.textContent = v ? String(v) : '';
-      gridEl.appendChild(cell);
-    });
-    const open = grid.filter((v, i) => v !== solution[i]).length;
-    left.textContent = open === 0 ? 'Solved!' : `${open} cells to go.`;
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null');
+      if (saved && !saved.done && Array.isArray(saved.values)) { game = saved; levelEl.value = game.difficulty; render(); return true; }
+    } catch { /* a broken save starts a new game */ }
+    return false;
   }
 
-  function put(d: number) {
-    if (sel < 0 || puzzle[sel] !== 0) return;
-    grid[sel] = d;
+  function render() {
+    const clash = conflicts(game.values);
+    const peersOf = sel >= 0 ? new Set([Math.floor(sel / 9), 9 + (sel % 9), 18 + Math.floor(sel / 27) * 3 + Math.floor((sel % 9) / 3)]) : new Set();
+    cells.forEach((cell, i) => {
+      const v = game.values[i];
+      const unit = [Math.floor(i / 9), 9 + (i % 9), 18 + Math.floor(i / 27) * 3 + Math.floor((i % 9) / 3)];
+      cell.classList.toggle('given', isGiven(game, i));
+      cell.classList.toggle('sel', i === sel);
+      cell.classList.toggle('peer', i !== sel && unit.some((u) => peersOf.has(u)));
+      cell.classList.toggle('same', focusDigit !== 0 && v === focusDigit);
+      cell.classList.toggle('clash', clash.has(i) && !isGiven(game, i));
+      cell.classList.toggle('wrong', v !== 0 && v !== game.solution[i]);
+      if (v) {
+        cell.textContent = String(v);
+      } else {
+        const marks = noteList(game.notes[i]);
+        cell.innerHTML = marks.length
+          ? `<span class="notes">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<i class="${marks.includes(d) ? (d === focusDigit ? 'on hit' : 'on') : ''}">${marks.includes(d) ? d : ''}</i>`).join('')}</span>`
+          : '';
+      }
+      const r = Math.floor(i / 9) + 1, c = (i % 9) + 1;
+      cell.setAttribute('aria-label', `${t.row} ${r}, ${t.col} ${c}: ${v || (game.notes[i] ? `${t.notes} ${noteList(game.notes[i]).join(' ')}` : t.empty)}`);
+    });
+    root.querySelectorAll<HTMLButtonElement>('.digit').forEach((b) => {
+      const d = Number(b.dataset.n), left = remaining(game, d);
+      (b.querySelector('small') as HTMLElement).textContent = left > 0 ? String(left) : '';
+      b.classList.toggle('complete', left === 0);
+      b.classList.toggle('focus', d === focusDigit);
+    });
+    const open = game.values.filter((v, i) => v !== game.solution[i]).length;
+    leftEl.textContent = game.done ? t.solved.replace('{time}', clock(game.seconds)) : t.toGo.replace('{n}', String(open));
+    mistakesEl.textContent = t.mistakes.replace('{n}', String(game.mistakes));
+    notesBtn.setAttribute('aria-pressed', String(notesMode));
+    (notesBtn.querySelector('.onoff') as HTMLElement).textContent = notesMode ? t.on : t.off;
+    root.classList.toggle('finished', game.done);
+  }
+
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+  function select(i: number) {
+    sel = i;
+    focusDigit = game.values[i] || 0;
+    render();
+  }
+
+  function enter(d: number) {
+    if (sel < 0 || isGiven(game, sel) || game.done) { focusDigit = focusDigit === d ? 0 : d; render(); return; }
+    if (notesMode && game.values[sel] === 0) toggleNote(game, sel, d);
+    else place(game, sel, d);
+    focusDigit = d;
+    save();
+    render();
+  }
+
+  function act(name: string) {
+    if (name === 'new') return start();
+    if (name === 'notes') notesMode = !notesMode;
+    else if (name === 'undo') undo(game);
+    else if (name === 'erase' && sel >= 0) erase(game, sel);
+    else if (name === 'fill') fillNotes(game);
+    else if (name === 'hint') { const i = hint(game); if (i >= 0) { sel = i; focusDigit = game.values[i]; } }
+    save();
     render();
   }
 
   gridEl.addEventListener('click', (e) => {
     const cell = (e.target as HTMLElement).closest('[data-i]') as HTMLElement | null;
-    if (cell) { sel = Number(cell.dataset.i); render(); gridEl.focus(); }
+    if (cell) { select(Number(cell.dataset.i)); gridEl.focus({ preventScroll: true }); }
   });
   gridEl.addEventListener('keydown', (e) => {
     const move = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 } as Record<string, number>)[e.key];
-    if (move) { e.preventDefault(); sel = Math.min(80, Math.max(0, (sel < 0 ? 0 : sel) + move)); render(); }
-    else if (/^[1-9]$/.test(e.key)) put(Number(e.key));
-    else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') put(0);
+    if (move) {
+      e.preventDefault();
+      const from = sel < 0 ? 40 : sel;
+      const to = from + move;
+      // Left and right wrap within the row instead of jumping rows.
+      select(Math.abs(move) === 1 ? Math.floor(from / 9) * 9 + ((from % 9) + move + 9) % 9 : (to + 81) % 81);
+    } else if (/^[1-9]$/.test(e.key)) { e.preventDefault(); enter(Number(e.key)); }
+    else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { e.preventDefault(); act('erase'); }
+    else if (e.key.toLowerCase() === 'n') act('notes');
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(game); else undo(game); save(); render(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(game); save(); render(); }
   });
   root.querySelector('.pad')!.addEventListener('click', (e) => {
-    const button = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null;
-    if (!button) return;
-    if (button.hasAttribute('data-new')) fresh();
-    else put(Number(button.dataset.n));
+    const b = (e.target as HTMLElement).closest('[data-n]') as HTMLElement | null;
+    if (b) enter(Number(b.dataset.n));
   });
-  fresh();
+  root.querySelector('.tools')!.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
+    if (b) act(b.dataset.act!);
+  });
+  levelEl.addEventListener('change', () => start());
+
+  // The timer counts only while the page is visible and the game is open.
+  setInterval(() => {
+    if (!game || game.done || document.hidden) return;
+    game.seconds += 1;
+    timeEl.textContent = clock(game.seconds);
+    if (game.seconds % 10 === 0) save();
+  }, 1000);
+
+  if (!restore()) start();
+  timeEl.textContent = clock(game.seconds);
 </script>
 
 <style>
-  .sudoku { flex: 1 1 480px; min-width: 0; padding: 22px; display: flex; flex-wrap: wrap; gap: 22px; }
-  .grid { flex: 0 0 288px; height: 288px; display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr); cursor: pointer; outline-offset: 3px; }
-  .grid :global(.cell) { display: flex; align-items: center; justify-content: center; border-style: solid; border-color: var(--grid); background: var(--card); color: var(--link); font: 500 16px var(--sans); }
+  .sudoku { flex: 1 1 560px; min-width: 0; padding: 22px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .board-wrap { flex: 0 1 378px; min-width: 0; width: 100%; max-width: 378px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(9, 1fr); aspect-ratio: 1; cursor: pointer; outline-offset: 4px;
+    border: 2.5px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--ink); gap: 0; user-select: none;
+  }
+  .grid :global(.cell) {
+    position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1;
+    background: var(--card); color: var(--link); font: 500 clamp(15px, 4.6vw, 21px) var(--sans);
+    border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); transition: background-color .08s;
+  }
+  .grid :global(.box-right) { border-right: 2.5px solid var(--ink); }
+  .grid :global(.box-bottom) { border-bottom: 2.5px solid var(--ink); }
+  .grid :global(.cell:nth-child(9n)) { border-right: 0; }
+  .grid :global(.cell:nth-child(n + 73)) { border-bottom: 0; }
   .grid :global(.given) { color: var(--ink); font-weight: 700; }
+  .grid :global(.peer) { background: color-mix(in srgb, var(--sel) 45%, var(--card)); }
+  .grid :global(.same) { background: color-mix(in srgb, var(--link) 22%, var(--card)); }
+  .grid :global(.sel) { background: color-mix(in srgb, var(--link) 38%, var(--card)); }
+  .grid :global(.clash) { background: color-mix(in srgb, var(--bad) 18%, var(--card)); }
   .grid :global(.wrong) { color: var(--bad); }
-  .grid :global(.sel) { background: var(--sel); }
-  .side { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-  .side h3 { font-size: 20px; margin: 0; }
-  .side p { margin: 0; }
-  .pad { display: grid; grid-template-columns: repeat(3, 44px); gap: 6px; margin-top: auto; }
-  .pad .btn { padding: 0; }
-  .pad .wide { grid-column: 1 / -1; }
-  @media (max-width: 400px) { .grid { flex-basis: 100%; height: auto; aspect-ratio: 1; } }
+  .grid :global(.notes) { position: absolute; inset: 2px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+  .grid :global(.notes i) { font: 500 clamp(7px, 1.9vw, 9.5px)/1 var(--sans); font-style: normal; color: var(--soft); display: flex; align-items: center; justify-content: center; }
+  .grid :global(.notes i.hit) { color: #fff; background: var(--link); border-radius: 3px; font-weight: 700; }
+
+  .side { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .head h3 { font-size: 20px; margin: 0; }
+  .level { font: 14px var(--sans); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .stats { margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 220px; }
+  .digit {
+    position: relative; height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--card);
+    color: var(--link); font: 600 20px var(--sans); cursor: pointer;
+  }
+  .digit small { position: absolute; top: 3px; right: 6px; font: 500 10px var(--sans); color: var(--soft); }
+  .digit:hover { border-color: var(--edge); }
+  .digit.focus { background: color-mix(in srgb, var(--link) 18%, var(--card)); border-color: var(--link); }
+  .digit.complete { opacity: .3; }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 320px; }
+  .tools .btn { padding: 7px 6px; font-size: 13px; }
+  .notes-btn[aria-pressed='true'] { background: var(--link); color: #fff; border-color: var(--link); }
+  .finished .grid { box-shadow: 0 0 0 3px var(--good); }
 </style>

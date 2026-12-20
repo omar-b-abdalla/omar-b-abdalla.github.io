@@ -5,7 +5,7 @@ import { rehypeHeadingIds } from '@astrojs/markdown-remark';
 import { remarkNotes, rehypeNotes } from './src/markdown/notes-plugins.mjs';
 
 export default defineConfig({
-  site: 'https://drob99.github.io',
+  site: 'https://omar-b-abdalla.github.io',
   trailingSlash: 'always',
   markdown: {
     remarkPlugins: [remarkMath, remarkNotes],

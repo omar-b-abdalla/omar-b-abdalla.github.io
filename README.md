@@ -1,14 +1,14 @@
-# drob99.github.io
+# omar-b-abdalla.github.io
 
 My personal site: work, notes and a couple of puzzles. Built with [Astro](https://astro.build) and published on GitHub Pages.
 
-The notes are not stored here. At build time the [devnotes](https://github.com/Drob99/devnotes) repository is checked out into `.devnotes/`, and every note marked `status: published` becomes a page.
+The notes are not stored here. At build time the [devnotes](https://github.com/omar-b-abdalla/devnotes) repository is checked out into `.devnotes/`, and every note marked `status: published` becomes a page.
 
 ## Run it locally
 
 ```sh
 npm install
-git clone https://github.com/Drob99/devnotes .devnotes   # or set DEVNOTES_DIR to an existing clone
+git clone https://github.com/omar-b-abdalla/devnotes .devnotes   # or set DEVNOTES_DIR to an existing clone
 npm run dev       # http://localhost:4321
 npm test          # Sudoku generator, chess puzzle, optimizers
 npm run check:math  # lists math that will typeset badly; fails on KaTeX errors

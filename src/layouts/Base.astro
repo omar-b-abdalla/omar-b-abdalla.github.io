@@ -54,7 +54,7 @@ const nav = [
       </header>
       <slot />
       <footer class="site-footer" id="contact">
-        <span>{person.email}</span>
+        <a href={`mailto:${person.email}`}>{person.email}</a>
         <span><a href={person.github}>GitHub</a> · <a href={person.linkedin}>LinkedIn</a> · <a href="/cv/">CV</a></span>
       </footer>
     </div>
