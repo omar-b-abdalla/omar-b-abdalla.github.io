@@ -78,7 +78,7 @@ export const topicsAr: Record<string, string> = {
 export const subjectsAr: Record<string, { title: string; summary: string }> = {
   'stat220-probability-and-statistics': { title: 'الاحتمالات والإحصاء', summary: 'من مسلّمات الاحتمال إلى اختبار الفرضيات، حول سؤال واحد: هل الزر الجديد أفضل حقًّا؟' },
   'stat319-applied-statistics-and-probability': { title: 'الإحصاء التطبيقي', summary: 'الاحتمال والمتغيرات العشوائية والإحصاء الوصفي وفترات الثقة والاختبارات والانحدار.' },
-  'ics253-discrete-mathematics': { title: 'الرياضيات المتقطعة', summary: 'المنطق والبراهين والمجموعات والمتتاليات والاستقراء والتعاود.' },
+  'ics253-discrete-mathematics': { title: 'الرياضيات المتقطعة', summary: 'المنطق والبراهين والمجموعات والدوال والمتتاليات والاستقراء والعدّ والاحتمال والعلاقات التكرارية: الرياضيات التي يقوم عليها علم الحاسب.' },
   'cs224-introduction-to-reinforcement-learning': { title: 'التعلّم المعزّز', summary: 'كيف نتصرّف حين تغيّر كل خطوة ما يأتي بعدها: من عمليات ماركوف للقرار إلى PPO وRLHF والبحث الشجري.' },
   'cs232-applied-cryptography': { title: 'التشفير التطبيقي', summary: 'ماذا يعني أن يكون التشفير آمنًا، وكيف تنكسر الشفرات الكلاسيكية، وكيف يعمل التشفير الحديث ورموز MAC وتبادل المفاتيح والتوقيعات.' },
   'cs245-databases': { title: 'قواعد البيانات', summary: 'من النموذج العلائقي وSQL إلى التخزين والفهارس والمخازن العمودية والبحث المتجهي وبيانات الرسوم البيانية.' },
