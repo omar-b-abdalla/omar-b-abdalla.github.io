@@ -1,7 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import { strings } from '../i18n/strings';
+const en = strings.en.notFound;
+const ar = strings.ar.notFound;
 ---
-<Base title="Not found">
-  <h1 style="font-size: 48px; margin: 48px 0 8px">Not found</h1>
-  <p class="muted">This page doesn’t exist. Try the <a href="/">home page</a> or the <a href="/notes/">notes</a>.</p>
+<Base title={en.title} otherHref="/ar/">
+  <h1 style="font-size: 48px; margin: 48px 0 8px">{en.title}</h1>
+  <p class="muted">{en.text} <a href="/">{en.home}</a> {en.or} <a href="/notes/">{en.notes}</a>.</p>
+  <p class="muted" lang="ar" dir="rtl">{ar.text} <a href="/ar/">{ar.home}</a> {ar.or} <a href="/ar/notes/">{ar.notes}</a>.</p>
 </Base>

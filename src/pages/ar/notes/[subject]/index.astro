@@ -1,0 +1,10 @@
+---
+import SubjectView from '../../../../views/SubjectView.astro';
+import { getSubjects, type Subject } from '../../../../lib/notes';
+
+export async function getStaticPaths() {
+  return (await getSubjects()).map((subject) => ({ params: { subject: subject.slug }, props: { subject } }));
+}
+const { subject } = Astro.props as { subject: Subject };
+---
+<SubjectView lang="ar" subject={subject} />

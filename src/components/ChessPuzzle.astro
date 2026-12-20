@@ -5,25 +5,27 @@
  * The visitor picks a difficulty (Lichess's five levels); the choice is remembered in the browser.
  * Click (or tap) a piece, then the square to move it to.
  */
+import { strings, type Lang } from '../i18n/strings';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = strings[lang].chess;
+const levels = ['easiest', 'easier', 'normal', 'harder', 'hardest'] as const;
 ---
-<div class="card puzzle" data-chess>
-  <div class="board" role="grid" aria-label="Chess board"></div>
+<div class="card puzzle" data-chess data-t={JSON.stringify(t)}>
+  <div class="board" role="grid" aria-label={t.board} dir="ltr"></div>
   <div class="side">
     <div class="head">
-      <h3>Chess puzzle</h3>
-      <select class="level" aria-label="Difficulty">
-        <option value="easiest">Easiest</option>
-        <option value="easier">Easier</option>
-        <option value="normal" selected>Normal</option>
-        <option value="harder">Harder</option>
-        <option value="hardest">Hardest</option>
+      <h3>{t.title}</h3>
+      <select class="level" aria-label={t.level}>
+        {levels.map((l) => <option value={l} selected={l === 'normal'}>{t.levels[l]}</option>)}
       </select>
     </div>
-    <p class="muted status" aria-live="polite">Loading a puzzle from Lichess…</p>
+    <p class="muted status" aria-live="polite">{t.loading}</p>
     <p class="muted small meta"></p>
     <div class="buttons">
-      <button type="button" class="btn answer">Show the answer</button>
-      <button type="button" class="btn next">New puzzle</button>
+      <button type="button" class="btn answer">{t.answer}</button>
+      <button type="button" class="btn next">{t.next}</button>
     </div>
   </div>
 </div>
@@ -35,6 +37,8 @@
 
   type Puzzle = ReturnType<typeof savedPuzzle> & { saved?: boolean };
   const root = document.querySelector('[data-chess]') as HTMLElement;
+  const t = JSON.parse(root.dataset.t!);
+  const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
   const boardEl = root.querySelector('.board') as HTMLElement;
   const status = root.querySelector('.status') as HTMLElement;
   const meta = root.querySelector('.meta') as HTMLElement;
@@ -76,7 +80,7 @@
     return { ...savedPuzzle(level), saved: true };
   }
 
-  function sideName(c: 'w' | 'b') { return c === 'w' ? 'White' : 'Black'; }
+  function sideName(c: 'w' | 'b') { return c === 'w' ? t.white : t.black; }
 
   function render(highlight: Square[] = lastShown) {
     lastShown = highlight;
@@ -103,24 +107,24 @@
   function prompt() {
     const rest = puzzle.solution.length - step;
     const moves = Math.ceil(rest / 2);
-    status.textContent = `${sideName(solver)} to move. Find the best move${moves > 1 ? ` (${moves} moves to go)` : ''}.`;
+    status.textContent = fill(moves > 1 ? t.toMoveMany : t.toMove, { side: sideName(solver), n: moves });
   }
 
   async function load() {
     nextBtn.disabled = true;
     levelEl.disabled = true;
-    status.textContent = 'Loading a puzzle from Lichess…';
+    status.textContent = t.loading;
     puzzle = await fetchPuzzle();
     nextBtn.disabled = false;
     levelEl.disabled = false;
     chess = new Chess(puzzle.fen);
     solver = chess.turn();
     step = 0; picked = null; done = false;
-    answerBtn.textContent = 'Show the answer';
-    const link = `<a href="https://lichess.org/training/${puzzle.id}">open on Lichess</a>`;
-    meta.innerHTML = puzzle.saved
-      ? `Lichess could not be reached, so this one is from a saved set · Rating ${puzzle.rating} · ${link}`
-      : `Rating ${puzzle.rating} · ${link}`;
+    answerBtn.textContent = t.answer;
+    answerBtn.removeAttribute('dir');
+    const link = `<a href="https://lichess.org/training/${encodeURIComponent(puzzle.id)}">${t.open}</a>`;
+    const rating = fill(t.rating, { n: puzzle.rating });
+    meta.innerHTML = puzzle.saved ? `${t.saved} · ${rating} · ${link}` : `${rating} · ${link}`;
     render((puzzle.lastMove ?? []) as Square[]);
     prompt();
   }
@@ -144,7 +148,7 @@
     picked = null;
     const verdict = judge(chess, puzzle, step, from, square);
     if (verdict === 'illegal' || verdict === 'wrong') {
-      status.textContent = verdict === 'wrong' ? 'Not that one. Try again.' : 'That move isn’t legal here.';
+      status.textContent = verdict === 'wrong' ? t.wrong : t.illegal;
       render();
       return;
     }
@@ -159,7 +163,7 @@
     step += 1;
     if (step >= puzzle.solution.length) { finish(last); return; }
     render(last);
-    status.textContent = 'Right. Now the reply…';
+    status.textContent = t.right;
     setTimeout(() => {
       last = play(puzzle.solution[step]);
       step += 1;
@@ -171,10 +175,11 @@
   function finish(last: Square[]) {
     done = true;
     render(last);
-    status.textContent = chess.isCheckmate() ? 'Checkmate. Solved!' : 'Solved!';
+    status.textContent = chess.isCheckmate() ? t.mate : t.solved;
   }
 
   answerBtn.addEventListener('click', () => {
+    answerBtn.dir = 'ltr'; // chess moves read left to right in either language
     answerBtn.textContent = solutionSan(puzzle).map((san: string, i: number) => (i % 2 ? `(${san})` : san)).join(' ');
   });
   nextBtn.addEventListener('click', load);

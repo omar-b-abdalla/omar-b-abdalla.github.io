@@ -33,7 +33,7 @@ const source = note.entry.filePath
   : null;
 const href = (n: Note) => `/notes/${subject.slug}/${n.slug}/`;
 ---
-<Base title={`${note.title} · ${subject.title}`} description={subject.summary} wide>
+<Base title={`${note.title} · ${subject.title}`} description={subject.summary} wide path={`/notes/${subject.slug}/${note.slug}/`} otherHref={`/ar/notes/${subject.slug}/`}>
   <div class="note-grid">
     <nav class="chapters sans" aria-label={`Chapters of ${subject.title}`}>
       <a class="chapters-subject" href={`/notes/${subject.slug}/`}>{subject.title}</a>

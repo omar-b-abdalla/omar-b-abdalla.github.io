@@ -7,33 +7,51 @@
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/noto-naskh-arabic';
+import '@fontsource-variable/noto-sans-arabic';
 import '../styles/global.css';
-import { person } from '../data/site';
+import { content } from '../data/content';
+import { localPath, strings, type Lang } from '../i18n/strings';
 
 interface Props {
   title?: string;
   description?: string;
   /** Wider frame, for note pages with a chapter list and a table of contents beside the text. */
   wide?: boolean;
+  /** The page's language. Arabic pages are laid out right to left. */
+  lang?: Lang;
+  /** The English address of this page (or of its nearest twin), used for the language switch. */
+  path?: string;
+  /** Where the language switch leads, when the twin is not simply the same path in the other language. */
+  otherHref?: string;
 }
-const { title, description = person.intro, wide = false } = Astro.props;
+const { lang = 'en', path = '/', title, wide = false } = Astro.props;
+const t = strings[lang].site;
+const { person } = content(lang);
+const description = Astro.props.description ?? person.intro;
 const fullTitle = title ? `${title} · ${person.name}` : person.name;
+const other: Lang = lang === 'en' ? 'ar' : 'en';
+const otherHref = Astro.props.otherHref ?? localPath(other, path);
+const at = (p: string) => localPath(lang, p);
 const nav = [
-  { href: '/#about', label: 'About' },
-  { href: '/#work', label: 'Work' },
-  { href: '/notes/', label: 'Notes' },
-  { href: '/#play', label: 'Puzzles' },
-  { href: '/cv/', label: 'CV' },
+  { href: at('/#about'), label: t.nav.about },
+  { href: at('/#work'), label: t.nav.work },
+  { href: at('/notes/'), label: t.nav.notes },
+  { href: at('/#play'), label: t.nav.puzzles },
+  { href: at('/cv/'), label: t.nav.cv },
 ];
+const site = Astro.site ? Astro.site.href.replace(/\/$/, '') : '';
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {!Astro.props.otherHref && <link rel="alternate" hreflang="en" href={`${site}${path}`} />}
+    {!Astro.props.otherHref && <link rel="alternate" hreflang="ar" href={`${site}${localPath('ar', path)}`} />}
     <script is:inline>
       (function () {
         var saved = null;
@@ -47,21 +65,24 @@ const nav = [
   <body>
     <div class:list={['wrap', { wide }]}>
       <header class="site-header">
-        <nav aria-label="Main">
-          <a href="/" class="home-link">{person.name}</a>
+        <nav aria-label={t.mainNav}>
+          <a href={at('/')} class="home-link">{person.name}</a>
           {nav.map((item) => <a href={item.href}>{item.label}</a>)}
         </nav>
-        <button type="button" class="btn" id="theme-toggle" aria-label="Switch between light and dark mode">Dark mode</button>
+        <div class="tools">
+          <a class="lang-switch" href={otherHref} hreflang={other} lang={other} aria-label={t.otherLangLabel}>{t.otherLang}</a>
+          <button type="button" class="btn" id="theme-toggle" aria-label={t.themeLabel} data-dark={t.dark} data-light={t.light}>{t.dark}</button>
+        </div>
       </header>
       <slot />
       <footer class="site-footer" id="contact">
         <a href={`mailto:${person.email}`}>{person.email}</a>
-        <span><a href={person.github}>GitHub</a> · <a href={person.linkedin}>LinkedIn</a> · <a href="/cv/">CV</a></span>
+        <span><a href={person.github}>GitHub</a> · <a href={person.linkedin}>LinkedIn</a> · <a href={at('/cv/')}>{t.nav.cv}</a></span>
       </footer>
     </div>
     <script>
       const button = document.getElementById('theme-toggle') as HTMLButtonElement;
-      const label = () => { button.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'; };
+      const label = () => { button.textContent = (document.documentElement.dataset.theme === 'dark' ? button.dataset.light : button.dataset.dark) ?? ''; };
       label();
       button.addEventListener('click', () => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -79,6 +100,10 @@ const nav = [
   .site-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 22px 0; }
   nav { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font: 500 16px var(--sans); }
   .home-link { color: var(--ink); font-weight: 600; }
+  .tools { display: flex; align-items: center; gap: 16px; }
+  .lang-switch { font: 500 15px var(--sans); }
+  :global(html[dir='rtl'] .lang-switch) { font-family: var(--sans-latin); }
+  :global(html[dir='ltr'] .lang-switch) { font-family: 'Noto Sans Arabic Variable', var(--sans); }
   .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 48px; margin-top: 48px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
   @media (max-width: 640px) { nav { gap: 18px; font-size: 15px; } }
 </style>

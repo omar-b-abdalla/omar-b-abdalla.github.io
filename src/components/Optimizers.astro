@@ -3,14 +3,14 @@
  * The top of the home page: five optimizers chase the pointer across a loss landscape.
  * With reduced motion, they all sit at the minimum and only the minimum follows the pointer.
  */
-import { person } from '../data/site';
-const legend = [
-  { name: 'SGD', color: 'var(--o1)', tip: 'Small steps along a noisy gradient' },
-  { name: 'Momentum', color: 'var(--o2)', tip: 'Builds speed, overshoots, swings back' },
-  { name: 'Adam', color: 'var(--o3)', tip: 'Scales each coordinate by its own gradient history' },
-  { name: 'AdamW', color: 'var(--o4)', tip: 'Adam plus weight decay, which pulls it back toward the cross at the centre' },
-  { name: 'Muon', color: 'var(--o5)', tip: 'Every step has the same length; only the direction is learned' },
-];
+import { content } from '../data/content';
+import { strings, type Lang } from '../i18n/strings';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = strings[lang].optimizers;
+const { person } = content(lang);
+const legend = ['SGD', 'Momentum', 'Adam', 'AdamW', 'Muon'].map((name, i) => ({ name, color: `var(--o${i + 1})`, tip: t.tips[i] }));
 ---
 <section id="top" class="hero">
   <svg class="landscape" viewBox="0 0 1000 460" preserveAspectRatio="none" aria-hidden="true">
@@ -24,8 +24,8 @@ const legend = [
     <h1>{person.name}</h1>
     <p class="intro">{person.intro}</p>
     <div class="mono legend">
-      <span>Your pointer is the minimum.</span>
-      {legend.map((o) => <span style={`color: ${o.color}`} title={o.tip}>● {o.name}</span>)}
+      <span>{t.legend}</span>
+      {legend.map((o) => <span dir="ltr" style={`color: ${o.color}`} title={o.tip}>● {o.name}</span>)}
     </div>
   </div>
 </section>
@@ -43,7 +43,9 @@ const legend = [
     return el;
   };
 
-  let target: [number, number] = [690, 255];
+  // The landscape sits on the side opposite the text: right in English, left in Arabic.
+  const rtl = document.documentElement.dir === 'rtl';
+  let target: [number, number] = [rtl ? 310 : 690, 255];
   const ringGroup = svg.querySelector('.rings')!;
   const rings = [1, 2, 3, 4, 5, 6].map((n) => {
     const e = make('ellipse', { rx: String(n * 95), ry: String(n * 62), 'vector-effect': 'non-scaling-stroke' });
@@ -102,6 +104,9 @@ const legend = [
   .landscape { position: absolute; inset: 0; width: 100%; height: 100%;
     -webkit-mask-image: radial-gradient(ellipse at 60% 50%, #000 45%, transparent 78%);
     mask-image: radial-gradient(ellipse at 60% 50%, #000 45%, transparent 78%); }
+  :global(html[dir='rtl']) .landscape {
+    -webkit-mask-image: radial-gradient(ellipse at 40% 50%, #000 45%, transparent 78%);
+    mask-image: radial-gradient(ellipse at 40% 50%, #000 45%, transparent 78%); }
   .landscape :global(.rings ellipse) { fill: none; stroke: var(--ring); stroke-width: 1.5; }
   .landscape :global(polyline) { fill: none; stroke-width: 2; opacity: .6; }
   .cross { fill: none; stroke: var(--grid); stroke-width: 1.5; }

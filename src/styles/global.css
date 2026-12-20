@@ -9,8 +9,21 @@
   --serif: 'Newsreader Variable', 'KaTeX_Main', Georgia, serif;
   --sans: 'Inter Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --sans-latin: 'Inter Variable', system-ui, sans-serif;
   color-scheme: light;
 }
+/* Arabic pages: Naskh for reading, Noto Sans Arabic for the interface. Latin words inside
+   Arabic text (names of software, datasets) fall through to the Latin fonts. */
+:root[lang='ar'] {
+  --serif: 'Noto Naskh Arabic Variable', 'Newsreader Variable', 'KaTeX_Main', Georgia, serif;
+  --sans: 'Noto Sans Arabic Variable', 'Inter Variable', system-ui, sans-serif;
+}
+/* Arabic letters join, so tracking that suits Latin headings breaks them apart. */
+:root[lang='ar'] h1, :root[lang='ar'] h2, :root[lang='ar'] h3, :root[lang='ar'] .section-title,
+:root[lang='ar'] .mono, :root[lang='ar'] .kicker { letter-spacing: 0 !important; text-transform: none; }
+:root[lang='ar'] body { line-height: 1.8; }
+/* JetBrains Mono has no Arabic letters; let them come from the Arabic sans instead of a monospaced fallback. */
+:root[lang='ar'] .mono { font-family: 'JetBrains Mono Variable', 'Noto Sans Arabic Variable', sans-serif; font-size: 14px; }
 :root[data-theme='dark'] {
   --bg: #14120f; --card: #1b1916; --ink: #efeae0; --soft: #b8b0a2; --line: #2e2a24; --edge: #534c41;
   --link: #f0a36b; --ring: #2f2a23; --grid: #7a705f; --sel: #3a2f22; --sql: #cfc6b4; --sqd: #6f6350;

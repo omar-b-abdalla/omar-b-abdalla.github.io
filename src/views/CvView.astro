@@ -1,0 +1,61 @@
+---
+/** The CV page in either language. The downloadable PDF is the English one-page CV. */
+import Base from '../layouts/Base.astro';
+import { content } from '../data/content';
+import { strings, type Lang } from '../i18n/strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang].cv;
+const { education, experience, honors, person, projects } = content(lang);
+---
+<Base lang={lang} path="/cv/" title={t.title} description={t.description}>
+  <div class="head">
+    <h1 class="page-title">{t.title}</h1>
+    <a class="btn pdf" href="/cv/Omar_Abdalla_CV.pdf">{t.pdf}</a>
+  </div>
+
+  <section>
+    <h2>{t.education}</h2>
+    {education.map((e) => (
+      <div class="entry"><div><h3>{e.place}</h3><p>{e.what}</p></div><span class="when sans">{e.when}</span></div>
+    ))}
+  </section>
+
+  <section>
+    <h2>{t.experience}</h2>
+    {experience.map((e) => (
+      <div class="entry"><div><h3>{e.place}</h3><p>{e.what}</p></div><span class="when sans">{e.when}</span></div>
+    ))}
+  </section>
+
+  <section id="projects">
+    <h2>{t.projects}</h2>
+    {projects.map((p) => (
+      <div class="entry"><div><h3>{p.link ? <a href={p.link}>{p.title}</a> : p.title}</h3><p>{p.summary}</p></div><span class="when sans">{p.kind}</span></div>
+    ))}
+  </section>
+
+  <section>
+    <h2>{t.honors}</h2>
+    <ul class="honors">{honors.map((h) => <li>{h}</li>)}</ul>
+  </section>
+
+  <p class="muted contact">{t.contact} <a href={`mailto:${person.email}`}>{person.email}</a></p>
+</Base>
+
+<style>
+  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin: 32px 0 8px; }
+  .page-title { font-size: 52px; letter-spacing: -1px; margin: 0; }
+  .pdf { display: inline-flex; align-items: center; color: var(--ink); }
+  .pdf:hover { text-decoration: none; }
+  section { padding-top: 28px; max-width: 860px; }
+  h2 { font-size: 26px; margin: 0 0 6px; }
+  .entry { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .entry h3 { font-size: 18px; margin: 0; }
+  .entry p { margin: 4px 0 0; color: var(--soft); line-height: 1.5; }
+  .when { flex: 0 0 auto; font-size: 13px; color: var(--soft); text-align: end; max-width: 220px; }
+  .honors { padding-inline-start: 20px; }
+  .honors li { padding: 4px 0; line-height: 1.5; }
+  @media (max-width: 640px) { .entry { flex-direction: column; gap: 2px; } .when { text-align: start; } }
+</style>

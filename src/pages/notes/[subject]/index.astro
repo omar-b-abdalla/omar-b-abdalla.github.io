@@ -1,55 +1,10 @@
 ---
-import Base from '../../../layouts/Base.astro';
+import SubjectView from '../../../views/SubjectView.astro';
 import { getSubjects, type Subject } from '../../../lib/notes';
-import { person } from '../../../data/site';
 
 export async function getStaticPaths() {
   return (await getSubjects()).map((subject) => ({ params: { subject: subject.slug }, props: { subject } }));
 }
 const { subject } = Astro.props as { subject: Subject };
-const story = subject.notes.find((n) => n.slug === 'story');
-const chapters = subject.notes.filter((n) => n.slug !== 'story');
 ---
-<Base title={subject.title} description={subject.summary}>
-  <p class="crumbs sans"><a href="/notes/">Notes</a> · {subject.topic}</p>
-  <h1 class="page-title">{subject.title}</h1>
-  <p class="muted course sans">{subject.course}</p>
-  <p class="summary">{subject.summary}</p>
-  {story && (
-    <a class="story card" href={`/notes/${subject.slug}/story/`}>
-      <span class="mono kicker">Start here</span>
-      <span class="name">{story.title}</span>
-      <span class="muted">The whole subject as one story, for someone new to it · {story.minutes} min read</span>
-    </a>
-  )}
-  <ol class="chapters">
-    {chapters.map((n) => (
-      <li>
-        <a href={`/notes/${subject.slug}/${n.slug}/`}>
-          <span class="num sans">{n.number}</span>
-          <span class="title">{n.title.replace(/^(Chapter|Lecture)\s*\d+\s*[:.–-]\s*/i, '')}</span>
-          <span class="time sans">{n.minutes} min</span>
-        </a>
-      </li>
-    ))}
-  </ol>
-</Base>
-
-<style>
-  .crumbs { font-size: 14px; color: var(--soft); margin: 24px 0 0; }
-  .page-title { font-size: 48px; letter-spacing: -1px; margin: 8px 0 4px; }
-  .course { font-size: 14px; margin: 0; }
-  .summary { font-size: 19px; max-width: 680px; }
-  .story { display: flex; flex-direction: column; gap: 4px; padding: 20px 22px; margin: 24px 0; color: var(--ink); max-width: 680px; }
-  .story:hover { text-decoration: none; border-color: var(--edge); }
-  .kicker { color: var(--link); text-transform: uppercase; }
-  .name { font-size: 22px; }
-  .chapters { list-style: none; padding: 0; margin: 0; max-width: 680px; counter-reset: none; }
-  .chapters li { border-top: 1px solid var(--line); }
-  .chapters a { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: baseline; padding: 11px 4px; color: var(--ink); }
-  .chapters a:hover { text-decoration: none; background: var(--code-bg); }
-  .chapters a:hover .title { color: var(--link); }
-  .num { color: var(--soft); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
-  .time { color: var(--soft); font-size: 13px; white-space: nowrap; }
-  .chapters li:last-child { border-bottom: 1px solid var(--line); }
-</style>
+<SubjectView lang="en" subject={subject} />

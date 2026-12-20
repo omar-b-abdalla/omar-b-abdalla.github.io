@@ -1,0 +1,63 @@
+---
+/**
+ * A subject's page in either language: its story first, then its chapters.
+ * On the Arabic page the titles of the subject are translated; the notes it links to are in English.
+ */
+import Base from '../layouts/Base.astro';
+import type { Subject } from '../lib/notes';
+import { subjectText, topicName } from '../data/content';
+import { localPath, strings, type Lang } from '../i18n/strings';
+
+interface Props { lang: Lang; subject: Subject }
+const { lang, subject } = Astro.props;
+const t = strings[lang].notes;
+const text = subjectText(lang, subject.slug, subject.title, subject.summary);
+const story = subject.notes.find((n) => n.slug === 'story');
+const chapters = subject.notes.filter((n) => n.slug !== 'story');
+---
+<Base lang={lang} path={`/notes/${subject.slug}/`} title={text.title} description={text.summary}>
+  <p class="crumbs sans"><a href={localPath(lang, '/notes/')}>{t.title}</a> · {topicName(lang, subject.topic)}</p>
+  <h1 class="page-title">{text.title}</h1>
+  <p class="muted course sans" dir="ltr">{subject.course}</p>
+  <p class="summary">{text.summary}</p>
+  {t.language && <p class="muted language sans">{t.language}</p>}
+  {story && (
+    <a class="story card" href={`/notes/${subject.slug}/story/`}>
+      <span class="mono kicker">{t.startHere}</span>
+      <span class="name" lang="en" dir="ltr">{story.title}</span>
+      <span class="muted">{t.storyLine} · {story.minutes} {t.minRead}</span>
+    </a>
+  )}
+  <ol class="chapters">
+    {chapters.map((n) => (
+      <li>
+        <a href={`/notes/${subject.slug}/${n.slug}/`} lang="en">
+          <span class="num sans">{n.number}</span>
+          <span class="title">{n.title.replace(/^(Chapter|Lecture)\s*\d+\s*[:.–-]\s*/i, '')}</span>
+          <span class="time sans">{n.minutes} {t.min}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</Base>
+
+<style>
+  .crumbs { font-size: 14px; color: var(--soft); margin: 24px 0 0; }
+  .page-title { font-size: 48px; letter-spacing: -1px; margin: 8px 0 4px; }
+  .course { font-size: 14px; margin: 0; }
+  .language { font-size: 14px; margin: 0; }
+  :global(html[dir='rtl']) .course { text-align: right; }
+  .summary { font-size: 19px; max-width: 680px; }
+  .story { display: flex; flex-direction: column; gap: 4px; padding: 20px 22px; margin: 24px 0; color: var(--ink); max-width: 680px; }
+  .story:hover { text-decoration: none; border-color: var(--edge); }
+  .kicker { color: var(--link); text-transform: uppercase; }
+  .name { font-size: 22px; }
+  .chapters { list-style: none; padding: 0; margin: 0; max-width: 680px; counter-reset: none; }
+  .chapters li { border-top: 1px solid var(--line); }
+  .chapters a { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: baseline; padding: 11px 4px; color: var(--ink); }
+  .chapters a:hover { text-decoration: none; background: var(--code-bg); }
+  .chapters a:hover .title { color: var(--link); }
+  .num { color: var(--soft); font-size: 14px; text-align: end; font-variant-numeric: tabular-nums; }
+  .time { color: var(--soft); font-size: 13px; white-space: nowrap; }
+  .chapters li:last-child { border-bottom: 1px solid var(--line); }
+</style>

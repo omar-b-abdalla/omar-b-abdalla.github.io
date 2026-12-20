@@ -1,0 +1,43 @@
+---
+/** The list of note subjects by topic, in either language. The notes themselves are in English. */
+import Base from '../layouts/Base.astro';
+import { byTopic, getSubjects } from '../lib/notes';
+import { content, subjectText, topicName } from '../data/content';
+import { countNotes, localPath, strings, type Lang } from '../i18n/strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang].notes;
+const { person } = content(lang);
+const topics = byTopic(await getSubjects());
+---
+<Base lang={lang} path="/notes/" title={t.title} description={t.description}>
+  <h1 class="page-title">{t.title}</h1>
+  <p class="muted intro">{t.intro} <a href={person.devnotes}>{t.github}</a>.</p>
+  {topics.map(({ topic, subjects }) => (
+    <section class="topic">
+      <h2>{topicName(lang, topic)}</h2>
+      {subjects.map((s) => (
+        <a class="subject card" href={localPath(lang, `/notes/${s.slug}/`)}>
+          <span class="name">{subjectText(lang, s.slug, s.title, s.summary).title}</span>
+          <span class="muted course" dir="ltr">{s.course}</span>
+          <span class="summary">{subjectText(lang, s.slug, s.title, s.summary).summary}</span>
+          <span class="tag">{countNotes(lang, s.notes.length)}</span>
+        </a>
+      ))}
+    </section>
+  ))}
+</Base>
+
+<style>
+  .page-title { font-size: 52px; letter-spacing: -1px; margin: 32px 0 8px; }
+  .intro { max-width: 640px; font-size: 19px; margin: 0 0 24px; }
+  .topic { padding-top: 24px; }
+  .topic h2 { font-size: 26px; margin: 0 0 12px; }
+  .subject { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 18px 20px; margin-bottom: 12px; color: var(--ink); }
+  .subject:hover { text-decoration: none; border-color: var(--edge); }
+  .name { font-size: 20px; }
+  .course { font: 13px var(--sans); grid-column: 1; }
+  .summary { grid-column: 1; color: var(--soft); line-height: 1.5; }
+  .subject .tag { grid-column: 2; grid-row: 1; }
+</style>

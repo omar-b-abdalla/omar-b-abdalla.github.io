@@ -1,0 +1,82 @@
+---
+/**
+ * The home page in either language: the optimizers, About, notes by topic, selected work and the puzzles.
+ * src/pages/index.astro and src/pages/ar/index.astro both render this view.
+ */
+import Base from '../layouts/Base.astro';
+import Optimizers from '../components/Optimizers.astro';
+import ChessPuzzle from '../components/ChessPuzzle.astro';
+import Sudoku from '../components/Sudoku.astro';
+import { content, subjectText, topicName } from '../data/content';
+import { byTopic, getSubjects } from '../lib/notes';
+import { countNotes, localPath, strings, type Lang } from '../i18n/strings';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang].home;
+const { person, projects } = content(lang);
+const at = (p: string) => localPath(lang, p);
+const topics = byTopic(await getSubjects());
+const selected = projects.filter((p) => p.selected);
+---
+<Base lang={lang} path="/">
+  <Optimizers lang={lang} />
+
+  <section id="about" class="about">
+    <h2 class="section-title">{t.about}</h2>
+    {person.about.map((paragraph) => <p>{paragraph}</p>)}
+    <p class="more"><a href={at('/cv/')}>{t.cvLink}</a> · <a href={`mailto:${person.email}`}>{person.email}</a></p>
+  </section>
+
+  <div class="columns">
+    <section id="notes" class="notes">
+      <h2 class="section-title">{t.notes}</h2>
+      <p class="muted lead">{t.notesLead}</p>
+      {topics.map(({ topic, subjects }, i) => (
+        <div class={`row${i === topics.length - 1 ? ' rows-end' : ''}`}>
+          <div>
+            <h3>{topicName(lang, topic)}</h3>
+            <p>{subjects.map((s, j) => <>{j > 0 && ' · '}<a href={at(`/notes/${s.slug}/`)}>{subjectText(lang, s.slug, s.title, s.summary).title}</a></>)}</p>
+          </div>
+          <span class="tag">{countNotes(lang, subjects.reduce((n, s) => n + s.notes.length, 0))}</span>
+        </div>
+      ))}
+      <p class="more"><a href={at('/notes/')}>{t.allNotes}</a></p>
+    </section>
+
+    <section id="work" class="work">
+      <h2 class="section-title">{t.work}</h2>
+      <p class="muted lead">{t.workLead}</p>
+      {selected.map((p, i) => (
+        <div class={`row${i === selected.length - 1 ? ' rows-end' : ''}`}>
+          <div>
+            <h3>{p.link ? <a href={p.link}>{p.title}</a> : p.title}</h3>
+            <p>{p.summary}</p>
+          </div>
+        </div>
+      ))}
+      <p class="more"><a href={at('/cv/#projects')}>{t.moreProjects}</a></p>
+    </section>
+  </div>
+
+  <section id="play" class="play">
+    <h2 class="section-title">{t.play}</h2>
+    <div class="cards">
+      <ChessPuzzle lang={lang} />
+      <Sudoku lang={lang} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about { padding-top: 40px; max-width: 720px; }
+  .about p { margin: 12px 0 0; font-size: 18px; line-height: 1.6; }
+  .about .more { font: 15px var(--sans); }
+  .columns { display: flex; flex-wrap: wrap; gap: 56px; padding-top: 52px; }
+  .notes { flex: 999 1 520px; min-width: 0; }
+  .work { flex: 1 1 380px; min-width: 0; }
+  .lead { margin: 6px 0 14px; }
+  .more { margin: 14px 0 0; font: 15px var(--sans); }
+  .play { padding-top: 52px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 24px; padding-top: 18px; }
+</style>
