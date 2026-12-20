@@ -195,14 +195,14 @@ export const projectPages: Pages = {
   },
   tazkyah: {
     en: {
-      context: 'SWE 363 Web Engineering, KFUPM. A team of five.',
+      context: 'SWE 363 Web Engineering, KFUPM. A team project.',
       problem: 'A children’s education initiative needed one site to host its courses and explain its mission to parents.',
       built: 'A course platform with three roles: students sign up, enroll, attend lectures and get materials; instructors add courses, run online classes and share resources; admins manage users, content and the initiative’s details. React on the front end, Node.js with MongoDB behind it, and a documented REST API.',
       result: 'A working platform with authentication, enrollment and resource management, and data models for users, people, courses, resources and enrollments.',
       learned: 'The three roles set the shape of the whole system: each has its own routes in the API and its own permissions.',
     },
     ar: {
-      context: 'مادة هندسة الويب SWE 363، جامعة الملك فهد. فريق من خمسة.',
+      context: 'مادة هندسة الويب SWE 363، جامعة الملك فهد. مشروع جماعي.',
       problem: 'احتاجت مبادرة لتعليم الأطفال موقعًا واحدًا تستضيف فيه دوراتها وتشرح رسالتها للآباء.',
       built: 'منصة دورات بثلاثة أدوار: الطلاب يسجّلون ويلتحقون بالدورات ويحضرون المحاضرات ويحصلون على المواد، والمدرّسون يضيفون الدورات ويقدّمون الحصص عبر الإنترنت ويشاركون الموارد، والمشرفون يديرون المستخدمين والمحتوى وبيانات المبادرة. واجهة React، وخادم Node.js مع MongoDB، وواجهة REST موثّقة.',
       result: 'منصة تعمل فيها المصادقة والالتحاق بالدورات وإدارة الموارد، مع نماذج بيانات للمستخدمين والأشخاص والدورات والموارد والالتحاقات.',
